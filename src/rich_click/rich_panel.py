@@ -301,53 +301,33 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
 
 class RichCommandPanel(RichPanel[Command, CommandColumnType]):
     """Panel for parameters."""
+    _object_attr: ClassVar[str] = 'commands'
 
-    _object_attr: ClassVar[str] = "commands"
-
-    def __init__(
-        self,
-        name: str,
-        commands: Optional[List[str]] = None,
-        **kwargs: Any,
-    ) -> None:
+    def __init__(self, name: str, commands: Optional[List[str]]=None, **
+        kwargs: Any) ->None:
         """Initialize a RichCommandPanel."""
         super().__init__(name, **kwargs)
         self.commands = commands or []
 
     @classmethod
-    def list_all_objects(cls, ctx: Context) -> List[Tuple[str, Command]]:
-        if not isinstance(ctx.command, Group):
-            return []
-        commands = []
-        for cmd_name in ctx.command.list_commands(ctx):
-            cmd = ctx.command.get_command(ctx, cmd_name)
-            if cmd is not None:
-                commands.append((cmd_name, cmd))
-        return commands
+    def list_all_objects(cls, ctx: Context) ->List[Tuple[str, Command]]:
+        """List all commands."""
+        if isinstance(ctx.command, Group):
+            return [(name, cmd) for name, cmd in ctx.command.commands.items()]
+        return []
 
-    def get_objects(self, command: Command, ctx: Context) -> Generator[Command, None, None]:
+    def get_objects(self, command: Command, ctx: Context) ->Generator[
+        Command, None, None]:
         """List the objects assigned to the panel."""
-        if not isinstance(command, Group):
-            return
-
-        commands_list = command.list_commands(ctx)
-        callback_names = {c.callback.__name__: c for c in command.commands.values() if c.callback is not None}
-
         for cmd_name in self.commands:
+            if isinstance(command, Group):
+                for c in command.commands.values():
+                    if cmd_name in [c.name, c.name.replace("_", "-")]:
+                        yield c
 
-            if cmd_name in commands_list:
-                yield command.get_command(ctx, cmd_name)  # type: ignore[misc]
-            elif cmd_name in callback_names:
-                yield callback_names[cmd_name]
-            else:
-                continue
-
-    def get_table(
-        self,
-        command: "RichCommand",
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-    ) -> "Table":
+    def get_table(self, command: 'RichCommand', ctx: 'RichContext',
+        formatter: 'RichHelpFormatter') ->'Table':
+        """Get the table for the panel."""
         t_styles = {
             "show_lines": formatter.config.style_commands_table_show_lines,
             "leading": formatter.config.style_commands_table_leading,
@@ -359,39 +339,11 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             "expand": formatter.config.style_commands_table_expand,
         }
         table = self._get_base_table(**t_styles)
-
-        # Define formatting in first column, as commands don't match highlighter regex
-        # and set column ratio for first and second column, if a ratio has been set
-        if formatter.config.style_commands_table_column_width_ratio is None:
-            table_column_width_ratio: Union[Tuple[None, None], Tuple[int, int]] = (None, None)
-        else:
-            table_column_width_ratio = formatter.config.style_commands_table_column_width_ratio
-
-        # TODO
-        # columns = self.columns or formatter.config.commands_table_column_types
-
-        table.add_column(style=formatter.config.style_command, no_wrap=True, ratio=table_column_width_ratio[0])
-        table.add_column(
-            no_wrap=False,
-            ratio=table_column_width_ratio[1],
-        )
-
-        if not isinstance(command, Group):
-            return table
-
         rows = []
-
         for cmd in self.get_objects(command, ctx):
-
-            from rich_click.rich_command import RichCommand
             from rich_click.rich_help_rendering import get_command_rich_table_row
 
-            cols = (
-                cmd.get_rich_table_row(ctx, formatter, self)
-                if isinstance(cmd, RichCommand)
-                else get_command_rich_table_row(cmd, ctx, formatter, self)
-            )
-
+            cols = get_command_rich_table_row(cmd, ctx, formatter, self)
             rows.append(cols)
 
         headers = [i.replace("_", " ").title() for i in formatter.config.commands_table_column_types]
@@ -408,12 +360,9 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
 
         return table
 
-    def render(
-        self,
-        command: "RichCommand",
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-    ) -> "Panel":
+    def render(self, command: 'RichCommand', ctx: 'RichContext', formatter:
+        'RichHelpFormatter') ->'Panel':
+        """Render the panel."""
         from rich.text import Text
 
         from rich_click.rich_help_rendering import RichClickRichPanel
@@ -463,7 +412,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
                 inner = Renderables([formatter.rich_text(self.help, style=help_style), inner])
         else:
             p_styles["title"] = Text(title, style=title_style)
-
         panel = self._get_base_panel(inner, **p_styles)
         return panel
 
