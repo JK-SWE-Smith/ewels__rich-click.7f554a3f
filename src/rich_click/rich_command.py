@@ -565,9 +565,7 @@ class RichGroup(RichCommand, Group):
         if not command.name:
             return
         self._panel_command_mapping.setdefault(command.name, [])
-        if isinstance(panel_name, str):
-            self._panel_command_mapping[command.name].append(panel_name)
-        else:
+        if panel_name:
             self._panel_command_mapping[command.name].extend(panel_name)
 
 
