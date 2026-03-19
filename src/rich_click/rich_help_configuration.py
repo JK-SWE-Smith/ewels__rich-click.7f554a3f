@@ -312,20 +312,6 @@ class RichHelpConfiguration:
                 stacklevel=2,
             )
 
-        if self.show_metavars_column is not None:
-            import warnings
-
-            warnings.warn(
-                "`show_metavars_column=` will be deprecated in a future version of rich-click."
-                " Please use `options_table_column_types=` instead for rich-click>=1.9.0."
-                " The `options_table_column_types` config option lets you specify an ordered list"
-                " of which columns are rendered and in what order. The default is:"
-                " ['required', 'opt_short', 'opt_long', 'metavar', 'help']."
-                " You can remove the metavar column by passing in a new list without 'metavar'.",
-                PendingDeprecationWarning,
-                stacklevel=2,
-            )
-
         if self.append_metavars_help is not None:
             import warnings
 
@@ -336,20 +322,6 @@ class RichHelpConfiguration:
                 " of which sections are rendered and in what order. The default is:"
                 " ['help', 'deprecated', 'envvar', 'default', 'required']."
                 " You can append the metavar by passing in a new list with 'metavar'.",
-                PendingDeprecationWarning,
-                stacklevel=2,
-            )
-
-        if self.option_envvar_first is not None:
-            import warnings
-
-            warnings.warn(
-                "`option_envvar_first=` will be deprecated in a future version of rich-click."
-                " Please use `options_table_help_sections=` instead for rich-click>=1.9.0."
-                " The `options_table_help_sections=` config option lets you specify an ordered list"
-                " of which sections are rendered and in what order. The default is:"
-                " ['help', 'deprecated', 'envvar', 'default', 'required']."
-                " You can set the envvar first by passing in a new list with 'envvar' first.",
                 PendingDeprecationWarning,
                 stacklevel=2,
             )
