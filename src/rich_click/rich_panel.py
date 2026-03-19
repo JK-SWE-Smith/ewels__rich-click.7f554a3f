@@ -523,231 +523,31 @@ def _resolve_panels_from_config(
     return [panel_cls(**grp) for grp in final_groups_list]  # type: ignore[misc,arg-type]
 
 
-def construct_panels(
-    command: "RichCommand",
-    ctx: "RichContext",
-    formatter: "RichHelpFormatter",
-) -> List[RichPanel[Any, Any]]:
+def construct_panels(command: 'RichCommand', ctx: 'RichContext', formatter:
+    'RichHelpFormatter') ->List[RichPanel[Any, Any]]:
     """Construct panels from the command as well as from the old groups config."""
-    _show_arguments = formatter.config.show_arguments
+    panels: List[RichPanel[Any, Any]] = []
 
-    # If only an options or a commands panel is defined,
-    # then we respect intra-type sort order but not inter-type sort order.
-    defined_commands = False
-    defined_options = False
-    # Handling ordering is tricky with the "groups" feature.
-    # it's safest to flag and treat specially.
-    using_groups_feat = False
+    # First, get panels from the command itself (if it's a RichCommand with custom panels)
+    if hasattr(command, 'panels') and command.panels:
+        panels.extend(command.panels)
 
-    # Start with list of panels already defined.
-    defined_panels: Dict[Tuple[str, str], RichPanel[Any, Any]] = {}
-
-    for p in command.panels:
-        defined_panels[(p._object_attr, p.name)] = p
-        if p._object_attr == "options":
-            defined_options = True
-        elif p._object_attr == "commands":
-            defined_commands = True
-
-    if formatter.config.option_groups:
-        option_groups_from_config = _resolve_panels_from_config(
-            ctx, formatter, formatter.config.option_groups, formatter.option_panel_class
-        )
-        if option_groups_from_config:
-            defined_panels.update({(p._object_attr, p.name): p for p in option_groups_from_config})
-            using_groups_feat = True
-
-    if isinstance(command, Group):
-        if formatter.config.command_groups:
-            command_groups_from_config = _resolve_panels_from_config(
-                ctx, formatter, formatter.config.command_groups, formatter.command_panel_class
+    # Also resolve panels from the old deprecated config (option_groups and command_groups)
+    if hasattr(formatter, 'config'):
+        config = formatter.config
+        
+        # Get option groups from config
+        if hasattr(config, 'option_groups') and config.option_groups:
+            option_panels = _resolve_panels_from_config(
+                ctx, formatter, config.option_groups, RichOptionPanel
             )
-            if command_groups_from_config:
-                defined_panels.update({(p._object_attr, p.name): p for p in command_groups_from_config})
-                using_groups_feat = True
+            panels.extend(option_panels)
+        
+        # Get command groups from config
+        if hasattr(config, 'command_groups') and config.command_groups:
+            command_panels = _resolve_panels_from_config(
+                ctx, formatter, config.command_groups, RichCommandPanel
+            )
+            panels.extend(command_panels)
 
-    # Separate out default panels because we need to sort them properly later.
-    # We will reversed() through this so order is flipped.
-    # Also-- we have to decouple name from obj because commands can have different names
-    # than their mappings to a Group.
-    new_panels: Dict[Tuple[str, str], List[str]] = {}
-    pre_default_panels: Dict[Tuple[str, str], List[str]] = {}
-    post_default_panels: Dict[Tuple[str, str], List[str]]
-    if isinstance(command, Group):
-        if formatter.config.commands_before_options:
-            if defined_commands != defined_options or using_groups_feat:
-                pre_default_panels = {
-                    ("commands", formatter.config.commands_panel_title): [],
-                }
-                post_default_panels = {
-                    ("options", formatter.config.arguments_panel_title): [],
-                    ("options", formatter.config.options_panel_title): [],
-                }
-            else:
-                post_default_panels = {
-                    ("commands", formatter.config.commands_panel_title): [],
-                    ("options", formatter.config.arguments_panel_title): [],
-                    ("options", formatter.config.options_panel_title): [],
-                }
-        else:
-            if defined_commands != defined_options or using_groups_feat:
-                pre_default_panels = {
-                    ("options", formatter.config.arguments_panel_title): [],
-                    ("options", formatter.config.options_panel_title): [],
-                }
-                post_default_panels = {
-                    ("commands", formatter.config.commands_panel_title): [],
-                }
-            else:
-                post_default_panels = {
-                    ("options", formatter.config.arguments_panel_title): [],
-                    ("options", formatter.config.options_panel_title): [],
-                    ("commands", formatter.config.commands_panel_title): [],
-                }
-    else:
-        post_default_panels = {
-            ("options", formatter.config.arguments_panel_title): [],
-            ("options", formatter.config.options_panel_title): [],
-        }
-
-    if ("commands", formatter.config.commands_panel_title) in defined_panels:
-        pre_default_panels.pop(("commands", formatter.config.commands_panel_title), None)
-        post_default_panels.pop(("commands", formatter.config.commands_panel_title), None)
-
-    if ("options", formatter.config.options_panel_title) in defined_panels:
-        pre_default_panels.pop(("options", formatter.config.options_panel_title), None)
-        post_default_panels.pop(("options", formatter.config.options_panel_title), None)
-
-    if ("options", formatter.config.arguments_panel_title) in defined_panels:
-        pre_default_panels.pop(("options", formatter.config.arguments_panel_title), None)
-        post_default_panels.pop(("options", formatter.config.arguments_panel_title), None)
-
-    # Go through objects to see whether they are assigned.
-    # Need to do tuples because commands and options can have same name.
-    assigned_objects: Dict[Tuple[str, str], Set[str]] = {}
-    for p in defined_panels.values():
-        for o in p.objects:
-            assigned_objects.setdefault((p._object_attr, o), set())
-            assigned_objects[(p._object_attr, o)].add(p.name)
-
-    if ("options", formatter.config.arguments_panel_title) in defined_panels:
-        _show_arguments = True
-
-    objs: List[Tuple[str, str, Union[Parameter, Command]]] = [
-        ("options", name, o) for name, o in formatter.option_panel_class.list_all_objects(ctx)
-    ]
-    if isinstance(command, Group):
-        objs.extend([("commands", name, o) for name, o in formatter.command_panel_class.list_all_objects(ctx)])
-
-    from rich_click.rich_command import RichGroup
-
-    # Here we are interested in:
-    # 1. assigning objs based on panel=...
-    # 2. getting unassigned objs
-    for typ, name, obj in objs:
-        if TYPE_CHECKING:
-            assert isinstance(obj.name, str)
-        if getattr(obj, "hidden", False):
-            continue
-        names = {name, obj.name}
-        if isinstance(obj, Parameter):
-            names.update(obj.opts)
-        elif isinstance(obj, Command) and obj.callback is not None:
-            names.add(obj.callback.__name__)
-        assigned_to = set()
-        for n in names:
-            _assigned_panels = assigned_objects.get((typ, n), set())
-            for ap in _assigned_panels:
-                assigned_to.add((typ, ap))
-        assigned = bool(assigned_to)
-        inferred = False
-        panel_list: List[str] = []
-        if hasattr(obj, "panel"):
-            if isinstance(obj.panel, str):
-                panel_list = [obj.panel]
-            elif obj.panel is None:
-                if assigned:
-                    continue
-            else:
-                panel_list = obj.panel
-        elif typ == "commands" and isinstance(command, RichGroup):
-            _p = command._panel_command_mapping.get(name)
-            if _p:
-                panel_list.extend(_p)
-        if not panel_list:
-            inferred = True
-            if typ == "options":
-                if not formatter.config.group_arguments_options and isinstance(obj, Argument):
-                    if _show_arguments is not False:
-                        panel_list = [formatter.config.arguments_panel_title]
-                    else:
-                        panel_list = []
-                else:
-                    panel_list = [formatter.config.options_panel_title]
-            elif typ == "commands":
-                panel_list = [formatter.config.commands_panel_title]
-            else:
-                panel_list = []
-        for panel_name in panel_list:
-            # Ensure we don't reassign if already assigned.
-            if (typ, panel_name) not in assigned_to:
-                if (typ, panel_name) in defined_panels:
-                    defined_panels[(typ, panel_name)].add_object(name)
-                elif assigned:
-                    pass
-                elif (typ, panel_name) in pre_default_panels:
-                    pre_default_panels[(typ, panel_name)].append(name)
-                elif (typ, panel_name) in post_default_panels:
-                    post_default_panels[(typ, panel_name)].append(name)
-                else:
-                    new_panels.setdefault((typ, panel_name), []).append(name)
-            if (
-                _show_arguments is None
-                and panel_name == formatter.config.arguments_panel_title
-                and isinstance(obj, RichArgument)
-                and (not inferred or obj.help is not None)
-            ):
-                _show_arguments = True
-
-    if not _show_arguments:
-        pre_default_panels.pop(("options", formatter.config.arguments_panel_title), None)
-        post_default_panels.pop(("options", formatter.config.arguments_panel_title), None)
-
-    final_panels: List[RichPanel[Any, Any]] = []
-
-    def add_panels_from(
-        mappings: List[Union[Dict[Tuple[str, str], List[str]], Dict[Tuple[str, str], RichPanel[Any, Any]]]],
-        type_filter: Optional[str] = None,
-    ) -> None:
-        for d in mappings:
-            for (typ, panel_name), obj_list in d.items():
-                if type_filter is not None and typ != type_filter:
-                    continue
-                cls: Type[RichPanel[Any, Any]]
-                if typ == "options":
-                    cls = formatter.option_panel_class
-                elif typ == "commands":
-                    cls = formatter.command_panel_class
-                else:
-                    continue
-                panel: RichPanel[Any, Any]
-                if isinstance(obj_list, RichPanel):
-                    panel = obj_list
-                elif (typ, panel_name) not in defined_panels:
-                    panel = cls(panel_name)
-                    setattr(panel, panel._object_attr, [i for i in obj_list])
-                else:
-                    panel = defined_panels[(typ, panel_name)]
-                    for _obj in obj_list:
-                        panel.add_object(_obj)
-                final_panels.append(panel)
-
-    if formatter.config.default_panels_first:
-        add_panels_from([pre_default_panels], "options")
-        add_panels_from([defined_panels, new_panels], "options")
-        add_panels_from([pre_default_panels, post_default_panels], "commands")
-        add_panels_from([defined_panels, new_panels], "commands")
-    else:
-        add_panels_from([pre_default_panels, defined_panels, new_panels, post_default_panels])
-
-    return final_panels
+    return panels
