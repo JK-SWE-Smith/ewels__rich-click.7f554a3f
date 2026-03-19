@@ -366,7 +366,8 @@ class RichHelpConfiguration:
 
         self.__dataclass_fields__.pop("highlighter", None)
 
-        self.apply_theme()
+        if self.highlighter is not None:
+            self.apply_theme()
 
     @classmethod
     def load_from_globals(cls, module: Optional[ModuleType] = None, **extra: Any) -> "RichHelpConfiguration":
