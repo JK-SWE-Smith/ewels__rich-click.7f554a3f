@@ -373,6 +373,7 @@ class RichHelpFormatter(click.HelpFormatter):
         import warnings
 
         warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        return
         yield
 
     @contextmanager
