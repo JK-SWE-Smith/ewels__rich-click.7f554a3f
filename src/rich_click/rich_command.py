@@ -110,7 +110,7 @@ class RichCommand(Command):
         )
 
         cfg = self.context_settings.get("rich_help_config")
-        if isinstance(cfg, Mapping):
+        if not isinstance(cfg, Mapping):
             return RichHelpConfiguration(**cfg)
         return cfg
 
