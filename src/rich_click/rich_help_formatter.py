@@ -341,7 +341,8 @@ class RichHelpFormatter(click.HelpFormatter):
     def dedent(self) -> None:
         import warnings
 
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        if hasattr(self, 'text'):
+            self.text = '    ' + self.text
 
     def write_heading(self, heading: str) -> None:
         import warnings
