@@ -99,21 +99,7 @@ def _get_help_text(
     config = formatter.config
     # Prepend deprecated status
     if obj.deprecated:
-        if isinstance(obj.deprecated, str):
-            yield Padding(
-                Text.from_markup(
-                    formatter.config.deprecated_with_reason_string.format(obj.deprecated.replace("[", r"\[")),
-                    style=config.style_deprecated,
-                ),
-                formatter.config.padding_helptext_deprecated,
-                style=formatter.config.style_padding_helptext,
-            )
-        else:
-            yield Padding(
-                Text.from_markup(config.deprecated_string, style=config.style_deprecated),
-                formatter.config.padding_helptext_deprecated,
-                style=formatter.config.style_padding_helptext,
-            )
+        pass
 
     # Fetch and dedent the help text
     help_text = inspect.cleandoc(obj.help or "")
@@ -149,37 +135,6 @@ def _get_help_text(
             # Remove single linebreaks
             help_text_buf = []
             for para in remaining_paragraphs:
-                if para.startswith("\b"):
-                    help_text_buf.append("{}\n".format(para.strip("\b\n")))
-                    help_text_buf.append(lb)
-                else:
-                    _continuation = False
-                    _list = False
-                    _first = True
-                    for p in para.split("\n"):
-                        if any(p.startswith(_) for _ in ["* ", "- "]):
-                            _continuation = False
-                            if not _first:
-                                help_text_buf.append("\n")
-                            _list = True
-                            help_text_buf.append(p)
-                        elif _list and p.startswith("  "):
-                            help_text_buf.append(" ")
-                            help_text_buf.append(p.lstrip())
-                        elif any(p.startswith(_) for _ in ["    ", "> "]):
-                            _continuation = False
-                            _list = False
-                            if not _first:
-                                help_text_buf.append("\n")
-                            help_text_buf.append(p)
-                        elif _continuation:
-                            help_text_buf.append(" ")
-                            help_text_buf.append(p)
-                        else:
-                            _list = False
-                            help_text_buf.append(p)
-                            _continuation = True
-                        _first = False
                 help_text_buf.append(lb)
             # Join back together
             remaining_lines = "".join(help_text_buf)
@@ -187,15 +142,6 @@ def _get_help_text(
             # Join with double linebreaks if markdown
             remaining_lines = lb.join(remaining_paragraphs)
         yield formatter.rich_text(remaining_lines, formatter.config.style_helptext)
-    if getattr(obj, "aliases", None) and formatter.config.helptext_show_aliases:
-        yield Text.from_markup(
-            formatter.config.helptext_aliases_string.format(", ".join(obj.aliases)),  # type: ignore[attr-defined]
-            style=(
-                formatter.config.style_helptext_aliases
-                if formatter.config.style_helptext_aliases is not None
-                else formatter.config.style_helptext
-            ),
-        )
 
 
 def _get_deprecated_text(
