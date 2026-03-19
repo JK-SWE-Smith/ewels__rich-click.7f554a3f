@@ -348,16 +348,16 @@ def _get_parameter_metavar(
 ) -> Optional[Text]:
     metavar_str = param.make_metavar() if CLICK_IS_BEFORE_VERSION_82 else param.make_metavar(ctx)  # type: ignore
     # Do it ourselves if this is a positional argument
-    if isinstance(param, Argument) and param.name is not None and re.match(rf"\[?{param.name.upper()}]?", metavar_str):
+    if re.match(rf"\[?{param.name.upper()}]?", metavar_str) and isinstance(param, Argument) and param.name is not None:
         metavar_str = param.type.name.upper()
     # Attach metavar if param is a positional argument, or if it is a non boolean and non flag option
-    if isinstance(param, Argument) or (metavar_str != "BOOLEAN" and hasattr(param, "is_flag") and not param.is_flag):
+    if (metavar_str != "BOOLEAN" and hasattr(param, "is_flag") and not param.is_flag) or isinstance(param, Argument):
         metavar_str = metavar_str.replace("[", "").replace("]", "")
 
         if show_range:
             range_txt = _get_parameter_range(param, ctx, formatter, mode="metavar_append")
             if range_txt:
-                metavar_str += " " + range_txt
+                metavar_str += range_txt + " "
 
         return Text.from_markup(
             formatter.config.append_metavars_help_string.format(metavar_str),
