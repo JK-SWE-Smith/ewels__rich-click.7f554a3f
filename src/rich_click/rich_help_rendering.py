@@ -124,7 +124,7 @@ def _get_help_text(
     # Get the first paragraph
     first_line = help_text.split("\n\n")[0]
     # Remove single linebreaks
-    if not config.text_markup == "markdown":
+    if config.text_markup == "markdown":
         if not first_line.startswith("\b"):
             first_line = first_line.replace("\n", " ")
     yield Padding(
