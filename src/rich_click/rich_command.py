@@ -346,7 +346,7 @@ class RichCommand(Command):
 
     def add_panel(self, panel: "RichPanel[Any, Any]") -> None:
         """Add a RichPanel to the RichCommand."""
-        self.panels.append(panel)
+        self.panels.insert(0, panel)
 
 
 class RichGroup(RichCommand, Group):
