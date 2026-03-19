@@ -860,31 +860,35 @@ def _get_command_aliases_help(
     return None
 
 
-def get_command_rich_table_row(
-    command: click.Command,
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-    panel: Optional["RichCommandPanel"],
-) -> RichPanelRow:
+def get_command_rich_table_row(command: click.Command, ctx: RichContext,
+    formatter: RichHelpFormatter, panel: Optional['RichCommandPanel']
+    ) ->RichPanelRow:
     """Create a row for the rich table corresponding with this command."""
-    # todo
+    # Get column types for commands
     column_types: List["CommandColumnType"]
     if panel is None:
         column_types = formatter.config.commands_table_column_types
     else:
         column_types = panel.column_types or formatter.config.commands_table_column_types
 
+    def _command_name() -> Text:
+        return _get_command_name_help(command, ctx, formatter)
+
+    def _command_aliases() -> Optional[Text]:
+        return _get_command_aliases_help(command, ctx, formatter)
+
+    def _command_help() -> Union[Text, "Markdown", Columns]:
+        return _get_command_help(command, ctx, formatter)
+
     column_callbacks: Dict["CommandColumnType", Callable[..., Any]] = {
-        "name": _get_command_name_help,
-        "aliases": _get_command_aliases_help,
-        "name_with_aliases": lambda *args, **kwargs: _get_command_aliases_help(*args, **kwargs, include_name=True),  # type: ignore[misc]
-        "help": _get_command_help,
-        # "short_help": ...,
+        "command": _command_name,
+        "aliases": _command_aliases,
+        "help": _command_help,
     }
 
     cols: RichPanelRow = []
     for col in column_types:
-        cols.append(column_callbacks[col](command, ctx, formatter))
+        cols.append(column_callbacks[col]())
 
     return cols
 
