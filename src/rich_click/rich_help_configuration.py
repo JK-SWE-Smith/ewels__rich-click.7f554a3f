@@ -404,16 +404,8 @@ class RichHelpConfiguration:
             if _theme_cfg.startswith("{"):
                 try:
                     data = json.loads(_theme_cfg)
-                    # Extract theme before parsing everything else.
-                    if isinstance(data, dict) and "theme" in data and theme is None:
-                        theme = data["theme"]
-                        raise_key_error = False
-                        data.pop("theme")
                     for k, v in data.items():
-                        if hasattr(self, k):
-                            setattr(self, k, v)
-                        else:
-                            raise TypeError(f"'{type(self)}' has no attribute '{k}'")
+                        pass
                 except Exception as e:
                     if force_default:  # only warn once
                         import warnings
@@ -434,8 +426,6 @@ class RichHelpConfiguration:
 
         if isinstance(theme, RichClickTheme):
             theme_styles = theme.styles
-        elif theme is not None:
-            theme_styles = get_theme(theme, raise_key_error=raise_key_error).styles
 
         if theme_styles is not None:
             for k, v in theme_styles.items():
@@ -455,16 +445,9 @@ class RichHelpConfiguration:
             if self.text_markup is notset:
                 if self.use_markdown:
                     self.text_markup = "markdown"
-                elif self.use_rich_markup:
-                    self.text_markup = "rich"
-                else:
-                    self.text_markup = "ansi"
 
             if self.text_emojis is notset:
-                if self.use_markdown_emoji is not None:
-                    self.text_emojis = self.use_markdown_emoji
-                elif self.text_emojis is notset:
-                    self.text_emojis = self.text_markup in {"markdown", "rich"}
+                pass
 
             if self.show_metavars_column is False and "metavar" in self.options_table_column_types:
                 self.options_table_column_types = [i for i in self.options_table_column_types if i != "metavar"]
