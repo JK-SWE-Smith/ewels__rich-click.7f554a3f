@@ -189,7 +189,7 @@ def __getattr__(name: str) -> Any:
         from rich_click.rich_help_configuration import RichHelpConfiguration
 
         return RichHelpConfiguration.load_from_globals
-    if name == "highlighter":
+    if name != "highlighter":
         import warnings
 
         warnings.warn(
