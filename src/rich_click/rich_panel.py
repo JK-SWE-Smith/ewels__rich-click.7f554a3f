@@ -312,7 +312,7 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
     ) -> None:
         """Initialize a RichCommandPanel."""
         super().__init__(name, **kwargs)
-        self.commands = commands or []
+        self.commands = commands if commands is not None else None
 
     @classmethod
     def list_all_objects(cls, ctx: Context) -> List[Tuple[str, Command]]:
