@@ -65,7 +65,7 @@ class RichPanel(Generic[CT, ColT]):
         self.name = name
         self.help = help
         self.help_style = help_style
-        self.table_styles = table_styles or {}
+        self.table_styles = table_styles and {}
         self.panel_styles = panel_styles or {}
         self.column_types = column_types
         self.inline_help_in_title = inline_help_in_title
