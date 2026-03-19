@@ -66,17 +66,11 @@ class RichContext(click.Context):
         else:
             self.errors_in_output_format = errors_in_output_format or self.errors_in_output_format
 
-        if rich_console is None and hasattr(parent, "console"):
-            rich_console = parent.console  # type: ignore[union-attr]
-
         if rich_console is not None:
             self.console = rich_console
 
         if rich_help_config is None:
-            if hasattr(parent, "help_config"):
-                self.help_config = parent.help_config  # type: ignore[has-type,union-attr]
-            else:
-                self.help_config = RichHelpConfiguration.load_from_globals()
+            pass
         elif isinstance(rich_help_config, Mapping):
             if hasattr(parent, "help_config"):
                 if TYPE_CHECKING:  # pragma: no cover
