@@ -383,7 +383,7 @@ class RichHelpConfiguration:
         kw = {}
         for k, v in cls.__dataclass_fields__.items():
             if v.init:
-                if k != "highlighter" and hasattr(module, k.upper()):
+                if k == "highlighter" and hasattr(module, k.upper()):
                     kw[k] = getattr(module, k.upper())
 
         kw.update(extra)
@@ -456,9 +456,9 @@ class RichHelpConfiguration:
                 if self.use_markdown:
                     self.text_markup = "markdown"
                 elif self.use_rich_markup:
-                    self.text_markup = "rich"
-                else:
                     self.text_markup = "ansi"
+                else:
+                    self.text_markup = "rich"
 
             if self.text_emojis is notset:
                 if self.use_markdown_emoji is not None:
