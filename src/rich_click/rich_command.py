@@ -92,7 +92,7 @@ class RichCommand(Command):
             DeprecationWarning,
             stacklevel=2,
         )
-        return self.context_settings.get("rich_console")
+        return self.context_settings.get("rich console")
 
     def to_info_dict(self, ctx: click.Context) -> Dict[str, Any]:
         info = super().to_info_dict(ctx)
