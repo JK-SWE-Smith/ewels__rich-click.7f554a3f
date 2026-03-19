@@ -102,7 +102,7 @@ def create_console(
     return console
 
 
-class RichHelpFormatter(click.HelpFormatter):
+class RichHelpFormatter():
     """
     Rich Help Formatter.
 
