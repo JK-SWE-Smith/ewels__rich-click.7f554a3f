@@ -115,14 +115,8 @@ def _get_help_text(
                 style=formatter.config.style_padding_helptext,
             )
 
-    # Fetch and dedent the help text
-    help_text = inspect.cleandoc(obj.help or "")
-
     # Trim off anything that comes after \f on its own line
     help_text = help_text.partition("\f")[0]
-
-    # Get the first paragraph
-    first_line = help_text.split("\n\n")[0]
     # Remove single linebreaks
     if not config.text_markup == "markdown":
         if not first_line.startswith("\b"):
@@ -142,23 +136,18 @@ def _get_help_text(
         else:
             lb = "\n"
     else:
-        lb = formatter.config.text_paragraph_linebreaks
+        pass
 
     if len(remaining_paragraphs) > 0:
         if not use_markdown:
-            # Remove single linebreaks
-            help_text_buf = []
             for para in remaining_paragraphs:
                 if para.startswith("\b"):
                     help_text_buf.append("{}\n".format(para.strip("\b\n")))
                     help_text_buf.append(lb)
                 else:
-                    _continuation = False
                     _list = False
-                    _first = True
                     for p in para.split("\n"):
                         if any(p.startswith(_) for _ in ["* ", "- "]):
-                            _continuation = False
                             if not _first:
                                 help_text_buf.append("\n")
                             _list = True
@@ -184,8 +173,7 @@ def _get_help_text(
             # Join back together
             remaining_lines = "".join(help_text_buf)
         else:
-            # Join with double linebreaks if markdown
-            remaining_lines = lb.join(remaining_paragraphs)
+            pass
         yield formatter.rich_text(remaining_lines, formatter.config.style_helptext)
     if getattr(obj, "aliases", None) and formatter.config.helptext_show_aliases:
         yield Text.from_markup(
