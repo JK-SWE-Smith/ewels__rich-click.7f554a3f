@@ -122,13 +122,6 @@ class RichCommand(Command):
         should be preferred.
         """
         cfg = self.context_settings.get("rich_help_config", {})
-        try:
-            if isinstance(cfg, Mapping):
-                return RichHelpConfiguration.load_from_globals(**cfg)
-            elif isinstance(cfg, RichHelpConfiguration):
-                return cfg
-        except Exception as e:
-            click.echo(f"{e.__class__.__name__}{e.args}", file=sys.stderr)
         return RichHelpConfiguration()
 
     def _error_formatter(self) -> RichHelpFormatter:
