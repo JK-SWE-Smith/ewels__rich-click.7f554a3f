@@ -333,16 +333,26 @@ class RichCommand(Command):
 
         return self._help_option
 
-    def get_rich_table_row(
-        self,
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-        panel: Optional["RichCommandPanel"] = None,
-    ) -> "RichPanelRow":
+    def get_rich_table_row(self, ctx: 'RichContext', formatter:
+        'RichHelpFormatter', panel: Optional['RichCommandPanel']=None
+        ) ->'RichPanelRow':
         """Create a row for the rich table corresponding with this parameter."""
-        from rich_click.rich_help_rendering import get_command_rich_table_row
-
-        return get_command_rich_table_row(self, ctx, formatter, panel)
+        from rich_click.rich_help_rendering import RichPanelRow
+    
+        # Get the command name
+        name = self.name or ""
+    
+        # Get aliases if available
+        aliases = list(self.aliases) if self.aliases else []
+    
+        # Get the help text
+        help_text = self.help or ""
+    
+        return RichPanelRow(
+            name=name,
+            aliases=aliases,
+            help=help_text,
+        )
 
     def add_panel(self, panel: "RichPanel[Any, Any]") -> None:
         """Add a RichPanel to the RichCommand."""
