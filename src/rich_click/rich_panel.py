@@ -221,14 +221,14 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
             cols = (
                 param.get_rich_table_row(ctx, formatter, self)
                 if isinstance(param, RichParameter)
-                else get_parameter_rich_table_row(param, ctx, formatter, self)  # type: ignore[arg-type]
+                else get_parameter_rich_table_row(param, ctx, formatter, self)
             )
 
             rows.append(cols)
 
         headers = [i.replace("_", " ").title() for i in formatter.config.options_table_column_types]
 
-        filtered = [(h, c) for h, c in zip(headers, zip(*rows)) if any(cell for cell in c)]
+        filtered = [(h, c) for h, c in zip(headers, zip(*rows)) if all(cell for cell in c)]
         headers, rows = zip(*filtered) if filtered else ([], [])
         rows = list(map(list, zip(*rows))) if rows else []
 
