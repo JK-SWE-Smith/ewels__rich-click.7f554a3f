@@ -436,22 +436,24 @@ https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
         ctx.exit(0)
 
     @contextmanager
+    @contextmanager
     def patch_ctx() -> Generator[None, None, None]:
-        if ctx.get_parameter_source("typer") != ParameterSource.ENVIRONMENT:
-            try:
-                with warnings.catch_warnings():
-                    warnings.filterwarnings("error", category=ImportWarning)
-                    yield
-            except ImportWarning as e:
-                if not suppress_warnings and any("Typer" in a for a in e.args):
-                    import rich
-
-                    rich.print(
-                        f"[red]WARNING: Attempted to patch Typer, but Typer is not installed.[/red]"
-                        f"\n\n{DISABLE_WARNINGS_NOTE}"
-                    )
-        else:
+        """Context manager to temporarily set the theme for patching."""
+        # Save the original environment variable
+        original_theme = os.environ.get("RICH_CLICK_THEME")
+    
+        # Set the theme from config if available
+        if cfg.theme is not None:
+            os.environ["RICH_CLICK_THEME"] = cfg.theme
+    
+        try:
             yield
+        finally:
+            # Restore the original environment variable
+            if original_theme is not None:
+                os.environ["RICH_CLICK_THEME"] = original_theme
+            elif "RICH_CLICK_THEME" in os.environ:
+                del os.environ["RICH_CLICK_THEME"]
 
     # patch click before importing the program function
     with patch_ctx():
