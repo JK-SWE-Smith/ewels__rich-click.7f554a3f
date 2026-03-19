@@ -1022,9 +1022,9 @@ def get_rich_epilog(
         )
 
 
-def rich_format_error(
-    self: click.ClickException, formatter: RichHelpFormatter, export_console_as: Literal[None, "html", "svg"] = None
-) -> None:
+def rich_format_error(self: click.ClickException, formatter:
+    RichHelpFormatter, export_console_as: Literal[None, 'html', 'svg']=None
+    ) ->None:
     """
     Print richly formatted click errors.
 
@@ -1038,71 +1038,53 @@ def rich_format_error(
         export_console_as: If set, outputs error message as HTML or SVG.
 
     """
-    config = formatter.config
-    # Print usage
-    if getattr(self, "ctx", None) is not None:
-        if TYPE_CHECKING:  # pragma: no cover
-            assert hasattr(self, "ctx")
-        self.ctx.command.format_usage(self.ctx, formatter)
-    if config.errors_suggestion:
-        formatter.write(
-            Padding(
-                config.errors_suggestion,
-                config.padding_errors_suggestion,
-            ),
-            style=config.style_errors_suggestion,
+    from rich.panel import Panel
+    from rich.text import Text
+    from rich.padding import Padding
+    
+    # Get the error message from the exception
+    message = self.format_message()
+    
+    # Create styled text for the error
+    # Use configuration if available, otherwise use sensible defaults
+    error_style = getattr(formatter.config, 'style_error', 'bold red')
+    error_title = getattr(formatter.config, 'error_title', 'Error')
+    error_border = getattr(formatter.config, 'style_error_border', 'red')
+    
+    error_text = Text(f"Error: {message}", style=error_style)
+    
+    # Create a panel with the error message
+    panel = Panel(
+        error_text,
+        title=error_title,
+        border_style=error_border,
+    )
+    
+    # Get padding configuration or use defaults
+    padding_error = getattr(formatter.config, 'padding_error', (0, 1, 0, 1))
+    style_padding_error = getattr(formatter.config, 'style_padding_error', None)
+    
+    # Write to the formatter with padding
+    formatter.write(
+        Padding(
+            panel,
+            padding_error,
+            style=style_padding_error,
         )
-    elif (
-        config.errors_suggestion is None
-        and getattr(self, "ctx", None) is not None
-        and self.ctx.command.get_help_option(self.ctx) is not None  # type: ignore[attr-defined]
-    ):
-        cmd_path = self.ctx.command_path  # type: ignore[attr-defined]
-        help_option = self.ctx.help_option_names[0]  # type: ignore[attr-defined]
-        formatter.write(
-            Padding(
-                Text(" ").join(
-                    (
-                        Text("Try"),
-                        Text(
-                            f"'{cmd_path} {help_option}'",
-                            style=(
-                                config.style_errors_suggestion_command
-                                if config.style_errors_suggestion_command is not None
-                                else config.style_option
-                            ),
-                        ),
-                        Text("for help"),
-                    ),
-                ),
-                config.padding_errors_suggestion,
-                style=config.style_padding_errors,
-            ),
-            style=(
-                config.style_errors_suggestion if config.style_errors_suggestion is not None else config.style_helptext
-            ),
-        )
-
-    # A major Python library using click (dbt-core) has its own exception
-    # logic that subclasses ClickException, but does not use the message
-    # attribute. Checking for the 'message' attribute works to make the
-    # rich-click CLI compatible.
-    if hasattr(self, "message"):
-
-        from rich_click.rich_box import get_box
-
-        formatter.write(
-            Padding(
-                Panel(
-                    formatter.highlighter(self.format_message()),
-                    border_style=config.style_errors_panel_border,
-                    title=config.errors_panel_title,
-                    title_align=config.align_errors_panel,
-                    box=get_box(formatter.config.style_errors_panel_box or "ROUNDED"),
-                ),
-                config.padding_errors_panel,
-                style=config.style_padding_errors,
-            )
-        )
-    if config.errors_epilogue:
-        formatter.write(Padding(config.errors_epilogue, config.padding_errors_epilogue))
+    )
+    
+    # Handle export if requested
+    if export_console_as:
+        from rich.console import Console
+        # Create a new console with recording enabled for export
+        console = Console(record=True)
+        console.print(panel)
+        
+        # Export and print the result
+        if export_console_as == "html":
+            output = console.export_html()
+        elif export_console_as == "svg":
+            output = console.export_svg()
+        
+        # Print the exported output
+        print(output)
