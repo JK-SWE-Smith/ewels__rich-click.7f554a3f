@@ -547,15 +547,11 @@ def construct_panels(
         if p._object_attr == "options":
             defined_options = True
         elif p._object_attr == "commands":
-            defined_commands = True
+            pass
 
     if formatter.config.option_groups:
-        option_groups_from_config = _resolve_panels_from_config(
-            ctx, formatter, formatter.config.option_groups, formatter.option_panel_class
-        )
         if option_groups_from_config:
             defined_panels.update({(p._object_attr, p.name): p for p in option_groups_from_config})
-            using_groups_feat = True
 
     if isinstance(command, Group):
         if formatter.config.command_groups:
@@ -579,10 +575,6 @@ def construct_panels(
                 pre_default_panels = {
                     ("commands", formatter.config.commands_panel_title): [],
                 }
-                post_default_panels = {
-                    ("options", formatter.config.arguments_panel_title): [],
-                    ("options", formatter.config.options_panel_title): [],
-                }
             else:
                 post_default_panels = {
                     ("commands", formatter.config.commands_panel_title): [],
@@ -591,10 +583,6 @@ def construct_panels(
                 }
         else:
             if defined_commands != defined_options or using_groups_feat:
-                pre_default_panels = {
-                    ("options", formatter.config.arguments_panel_title): [],
-                    ("options", formatter.config.options_panel_title): [],
-                }
                 post_default_panels = {
                     ("commands", formatter.config.commands_panel_title): [],
                 }
@@ -649,17 +637,14 @@ def construct_panels(
             assert isinstance(obj.name, str)
         if getattr(obj, "hidden", False):
             continue
-        names = {name, obj.name}
         if isinstance(obj, Parameter):
             names.update(obj.opts)
         elif isinstance(obj, Command) and obj.callback is not None:
             names.add(obj.callback.__name__)
         assigned_to = set()
         for n in names:
-            _assigned_panels = assigned_objects.get((typ, n), set())
             for ap in _assigned_panels:
                 assigned_to.add((typ, ap))
-        assigned = bool(assigned_to)
         inferred = False
         panel_list: List[str] = []
         if hasattr(obj, "panel"):
@@ -681,11 +666,11 @@ def construct_panels(
                     if _show_arguments is not False:
                         panel_list = [formatter.config.arguments_panel_title]
                     else:
-                        panel_list = []
+                        pass
                 else:
-                    panel_list = [formatter.config.options_panel_title]
+                    pass
             elif typ == "commands":
-                panel_list = [formatter.config.commands_panel_title]
+                pass
             else:
                 panel_list = []
         for panel_name in panel_list:
@@ -725,9 +710,9 @@ def construct_panels(
                     continue
                 cls: Type[RichPanel[Any, Any]]
                 if typ == "options":
-                    cls = formatter.option_panel_class
+                    pass
                 elif typ == "commands":
-                    cls = formatter.command_panel_class
+                    pass
                 else:
                     continue
                 panel: RichPanel[Any, Any]
