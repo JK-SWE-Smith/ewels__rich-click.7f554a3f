@@ -267,27 +267,18 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
         else:
             title_style = self.title_style
 
-        title = formatter.config.panel_title_string.format(self.name)
-
         if self.help:
             if self.help_style is None:
                 help_style = formatter.config.style_options_panel_help_style
             else:
                 help_style = self.help_style
             if self.inline_help_in_title is None:
-                inline_help_in_title = formatter.config.panel_inline_help_in_title
+                pass
             else:
-                inline_help_in_title = self.inline_help_in_title
+                pass
 
             if inline_help_in_title:
-
-                p_styles["title"] = Text("", overflow="ellipsis").join(
-                    [
-                        Text(title, style=title_style),
-                        Text(formatter.config.panel_inline_help_delimiter),
-                        Text(self.help, style=help_style),
-                    ]
-                )
+                pass
             else:
                 p_styles["title"] = Text(title, style=title_style)
                 from rich.containers import Renderables
