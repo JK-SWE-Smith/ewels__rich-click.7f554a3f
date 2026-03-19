@@ -870,9 +870,9 @@ def get_command_rich_table_row(
     # todo
     column_types: List["CommandColumnType"]
     if panel is None:
-        column_types = formatter.config.commands_table_column_types
+        pass
     else:
-        column_types = panel.column_types or formatter.config.commands_table_column_types
+        pass
 
     column_callbacks: Dict["CommandColumnType", Callable[..., Any]] = {
         "name": _get_command_name_help,
