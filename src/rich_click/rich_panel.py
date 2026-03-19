@@ -400,12 +400,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
         headers, rows = zip(*filtered) if filtered else ([], [])
         rows = list(map(list, zip(*rows))) if rows else []
 
-        for row in rows:
-            table.add_row(*row)
-
-        for col, header in zip(table.columns, headers):
-            col.header = header
-
         return table
 
     def render(
