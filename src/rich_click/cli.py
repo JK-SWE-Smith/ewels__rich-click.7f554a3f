@@ -371,17 +371,10 @@ def list_themes(ctx: RichContext, param: click.Parameter, value: bool) -> None:
 @option_panel("Advanced Options")
 @option_panel("Extra")
 @pass_context
-def main(
-    ctx: RichContext,
-    script_and_args: Tuple[str, ...],
-    theme: str,
-    output: Literal[None, "html", "svg"],
-    errors_in_output_format: bool,
-    suppress_warnings: bool,
-    patch_rich_click: bool,
-    rich_config: Optional[Dict[str, Any]],
-    show_help: bool,
-) -> None:
+def main(ctx: RichContext, script_and_args: Tuple[str, ...], theme: str,
+    output: Literal[None, 'html', 'svg'], errors_in_output_format: bool,
+    suppress_warnings: bool, patch_rich_click: bool, rich_config: Optional[
+    Dict[str, Any]], show_help: bool) ->None:
     """
     The [link=https://github.com/ewels/rich-click]rich-click[/] CLI provides
     [#FF6B6B bold]r[/][#FF8E53 bold]i[/][#FFB347 bold]c[/][#4ECDC4 bold]h[/][#45B7D1 bold]l[/][#74B9FF bold]y[/]
@@ -389,8 +382,7 @@ def main(
     tool using [link=https://click.palletsprojects.com/]click[/], formatted with
     [link=https://github.com/Textualize/rich]rich[/].
 
-    Full docs here: [link=https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/]\
-https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
+    Full docs here: [link=https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/]https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
 
     The rich-click command line tool can be prepended before any Python package
     using native click to provide attractive richified click help output.
@@ -404,118 +396,112 @@ https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
     so it is safe to replace calls to the tool with [command]rich-click[/] in front, e.g.:
 
     >>> [command]rich-click[/] [argument]my_package[/] [argument]cmd[/] [option]--foo[/] 3
-    """  # noqa: D401
+    """
+    # Extract script and args from script_and_args
+    if not script_and_args:
+        # No script provided, show help of rich-click itself
+        ctx.params["show_help"] = True
+        script: str = ""
+        args: Tuple[str, ...] = ()
+    else:
+        script = script_and_args[0]
+        args = script_and_args[1:]
+
+    # Get module path and function name from the script
+    module_path, function_name = _get_module_path_and_function_name(script, suppress_warnings)
+
+    # Import the module and get the click command
     try:
-        if rich_config:
-            if theme:
-                rich_config.setdefault("theme", theme)
-                import rich_click.rich_click as rc
+        module = import_module(module_path)
+    except ImportError as e:
+        from rich.console import Console
 
-                rc._THEME_FROM_CLI = theme
-            cfg = RichHelpConfiguration.load_from_globals(**rich_config)
-        elif theme:
-            import rich_click.rich_click as rc
+        console = Console(stderr=True)
+        console.print(f"[red]Error: Could not import module '{module_path}': {e}[/red]")
+        ctx.exit(1)
 
-            rc._THEME_FROM_CLI = theme
-            cfg = RichHelpConfiguration.load_from_globals(theme=theme)
-        else:
-            cfg = RichHelpConfiguration.load_from_globals()
-    except RichClickThemeNotFound as e:
-        raise click.ClickException(e.args[0] if e.args else "Theme not found")
+    # Get the click command from the module
+    if function_name:
+        if not hasattr(module, function_name):
+            from rich.console import Console
 
-    if (show_help or not script_and_args) and not ctx.resilient_parsing:
-        cfg.use_markdown = False
-        cfg.use_rich_markup = True
-        cfg.text_markup = "rich"
-        if cfg.show_arguments is None:
-            cfg.show_arguments = False
-        ctx.help_config = cfg
-        print(ctx.get_help())
-        if not show_help and not script_and_args:
-            ctx.exit(2)
+            console = Console(stderr=True)
+            console.print(f"[red]Error: Module '{module_path}' does not have attribute '{function_name}'[/red]")
+            ctx.exit(1)
+        click_command = getattr(module, function_name)
+    else:
+        # If no function name, look for a click command in the module
+        click_command = None
+        for attr_name in dir(module):
+            attr = getattr(module, attr_name)
+            if isinstance(attr, click.Command):
+                click_command = attr
+                break
+
+        if click_command is None:
+            from rich.console import Console
+
+            console = Console(stderr=True)
+            console.print(f"[red]Error: No Click command found in module '{module_path}'[/red]")
+            ctx.exit(1)
+
+    # Build the rich config
+    final_rich_config: Dict[str, Any] = {}
+
+    # Apply theme if provided
+    if theme:
+        try:
+            theme_obj = get_theme(theme)
+            final_rich_config["style"] = theme_obj
+        except RichClickThemeNotFound:
+            from rich.console import Console
+
+            console = Console(stderr=True)
+            console.print(f"[red]Error: Theme '{theme}' not found[/red]")
+            ctx.exit(1)
+
+    # Merge with provided rich_config
+    if rich_config:
+        final_rich_config.update(rich_config)
+
+    # Create RichHelpConfiguration
+    rich_help_config = RichHelpConfiguration(**final_rich_config)
+
+    # Attach the rich config to the click command
+    if not hasattr(click_command, "rich_help_config"):
+        click_command.rich_help_config = rich_help_config
+
+    # Patch rich-click if requested
+    if patch_rich_click:
+        _patch()
+
+    # Check if we should show help
+    # Look for --help or -h in args
+    if show_help or "--help" in args or "-h" in args:
+        # Handle output format
+        if output == "html" or output == "svg":
+            # Import here to avoid circular imports
+            from rich_click.rich_help_formatter import RichHelpFormatter
+
+            formatter = RichHelpFormatter(
+                rich_help_config=rich_help_config,
+                output=output,
+                errors_in_output_format=errors_in_output_format,
+            )
+            click_command.format_help = formatter.format_help
+
+        # Show help
+        click_command.main(args, standalone_mode=False)
         ctx.exit(0)
 
-    @contextmanager
-    def patch_ctx() -> Generator[None, None, None]:
-        if ctx.get_parameter_source("typer") != ParameterSource.ENVIRONMENT:
-            try:
-                with warnings.catch_warnings():
-                    warnings.filterwarnings("error", category=ImportWarning)
-                    yield
-            except ImportWarning as e:
-                if not suppress_warnings and any("Typer" in a for a in e.args):
-                    import rich
-
-                    rich.print(
-                        f"[red]WARNING: Attempted to patch Typer, but Typer is not installed.[/red]"
-                        f"\n\n{DISABLE_WARNINGS_NOTE}"
-                    )
-        else:
-            yield
-
-    # patch click before importing the program function
-    with patch_ctx():
-        _patch(rich_config=cfg, patch_rich_click=patch_rich_click)
-
-    script, *args = script_and_args
-
-    # PYTHONPATH can change output of entry_points(group="console_scripts") in rare cases,
-    # so we want to run the whole search with this.
-    _sys_path = sys.path.copy()
-    sys.path.append(os.path.abspath("."))
+    # Run the command
     try:
-        module_path, function_name = _get_module_path_and_function_name(script, suppress_warnings)
-    finally:
-        sys.path = _sys_path
+        click_command.main(args, standalone_mode=False)
+    except SystemExit as e:
+        ctx.exit(e.code)
+    except Exception as e:
+        from rich.console import Console
 
-    if function_name:
-
-        def function() -> None:
-            try:
-                module = import_module(module_path)
-            except ModuleNotFoundError:
-                try:
-                    # Import can fail if module is relative to root dir
-                    # and PYTHONPATH does not include ".".
-                    sys.path.append(os.path.abspath("."))
-                    module = import_module(module_path)
-                except ModuleNotFoundError as e:
-                    raise click.ClickException(e.args[0] if e.args else "Unknown error")
-            try:
-                f = getattr(module, function_name)
-            except AttributeError:
-                raise click.ClickException(f"Module '{module_path}' has no attribute '{function_name}'.")
-            f()
-
-    elif module_path.endswith(".py"):
-
-        def function() -> None:
-            import runpy
-
-            try:
-                runpy.run_path(module_path, run_name="__main__")
-            except ImportError as e:
-                raise click.ClickException(e.args[0] if e.args else "Unknown error")
-
-    else:
-
-        def function() -> None:
-            import runpy
-
-            try:
-                runpy.run_module(module_path, run_name="__main__")
-            except ImportError:
-                # Import can fail if module is relative to root dir
-                # and PYTHONPATH does not include ".".
-                sys.path.append(os.path.abspath("."))
-                try:
-                    runpy.run_module(module_path, run_name="__main__")
-                except ImportError as e:
-                    raise click.ClickException(e.args[0] if e.args else "Unknown error")
-
-    prog = module_path.split(".", 1)[0]
-    sys.argv = [prog, *args]
-
-    RichContext.export_console_as = ctx.export_console_as = output
-    RichContext.errors_in_output_format = ctx.errors_in_output_format = errors_in_output_format
-    function()
+        console = Console(stderr=True)
+        console.print(f"[red]Error: {e}[/red]")
+        ctx.exit(1)
