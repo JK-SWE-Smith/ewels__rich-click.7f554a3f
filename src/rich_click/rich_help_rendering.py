@@ -367,55 +367,27 @@ def _get_parameter_metavar(
     return None
 
 
-def _get_parameter_help_metavar_col(
-    param: Union[click.Argument, click.Option, RichParameter],
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-    show_range: bool = True,
-) -> Optional[Text]:
-    # Column for a metavar, if we have one
-    metavar = Text(style=formatter.config.style_metavar, overflow="fold")
+def _get_parameter_help_metavar_col(param: Union[click.Argument, click.
+    Option, RichParameter], ctx: RichContext, formatter: RichHelpFormatter,
+    show_range: bool=True) ->Optional[Text]:
+    """TODO: Implement this function"""
     metavar_str = param.make_metavar() if CLICK_IS_BEFORE_VERSION_82 else param.make_metavar(ctx)  # type: ignore
-
-    if TYPE_CHECKING:  # pragma: no cover
-        assert isinstance(param.name, str)
-        assert isinstance(param, Option)
-
     # Do it ourselves if this is a positional argument
-    if isinstance(param, Argument) and re.match(rf"\[?{param.name.upper()}]?", metavar_str):
+    if isinstance(param, Argument) and param.name is not None and re.match(rf"\[?{param.name.upper()}]?", metavar_str):
         metavar_str = param.type.name.upper()
+    # Attach metavar if param is a positional argument, or if it is a non boolean and non flag option
+    if isinstance(param, Argument) or (metavar_str != "BOOLEAN" and hasattr(param, "is_flag") and not param.is_flag):
+        metavar_str = metavar_str.replace("[", "").replace("]", "")
 
-    # Attach metavar if param is a positional argument, or if it is a non-boolean and non flag option
-    if isinstance(param, Argument) or (metavar_str != "BOOLEAN" and not getattr(param, "is_flag", None)):
-        metavar.append(metavar_str)
+        if show_range:
+            range_txt = _get_parameter_range(param, ctx, formatter, mode="metavar_column")
+            if range_txt:
+                return Text(" ", style=formatter.config.style_metavar).join(
+                    [Text.from_markup(metavar_str, style=formatter.config.style_metavar), range_txt]
+                )
 
-    # Range - from
-    # https://github.com/pallets/click/blob/c63c70dabd3f86ca68678b4f00951f78f52d0270/src/click/core.py#L2698-L2706  # noqa: E501
-    try:
-        # skip count with default range type
-        if isinstance(param.type, click.types._NumberRangeBase) and not (
-            param.count and param.type.min == 0 and param.type.max is None
-        ):
-            range_str = param.type._describe_range()
-            if show_range and range_str:
-                metavar.append(" " + formatter.config.range_string.format(range_str))
-    except AttributeError:
-        # click.types._NumberRangeBase is only in Click 8x onwards
-        pass
-
-    # Highlighter to make [ | ] and <> dim
-    class MetavarHighlighter(RegexHighlighter):
-        highlights = [
-            r"(^|\s)(?P<metavar_sep>(\[|<))",
-            r"(?P<metavar_sep>\|)",
-            r"(?P<metavar_sep>(\]|>)$)",
-        ]
-
-    if "".join(metavar._text) == "":
-        return None
-
-    metavar_highlighter = MetavarHighlighter()
-    return metavar_highlighter(metavar)
+        return Text.from_markup(metavar_str, style=formatter.config.style_metavar)
+    return None
 
 
 def _get_parameter_help_opt(
