@@ -299,7 +299,7 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
         return panel
 
 
-class RichCommandPanel(RichPanel[Command, CommandColumnType]):
+class RichCommandPanel():
     """Panel for parameters."""
 
     _object_attr: ClassVar[str] = "commands"
