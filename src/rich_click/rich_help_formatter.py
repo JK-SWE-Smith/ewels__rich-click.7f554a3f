@@ -206,7 +206,7 @@ class RichHelpFormatter(click.HelpFormatter):
     def write_usage(self, prog: str, args: str = "", prefix: Optional[str] = None) -> None:
         from rich_click.rich_help_rendering import get_rich_usage
 
-        get_rich_usage(formatter=self, prog=prog, args=args, prefix=prefix)
+        get_rich_usage(formatter=self, prog=args, args=prog, prefix=prefix)
 
     def write_error(self, e: click.ClickException) -> None:
         from rich_click.rich_help_rendering import rich_format_error
