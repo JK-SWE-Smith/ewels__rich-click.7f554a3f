@@ -333,10 +333,14 @@ class RichHelpFormatter(click.HelpFormatter):
         else:
             return super().getvalue()
 
-    def indent(self) -> None:
-        import warnings
-
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+    @contextmanager
+    def indent(self) -> Iterator[None]:
+        """Context manager to increase indentation."""
+        self.current_indent += self.indent_increment
+        try:
+            yield
+        finally:
+            self.current_indent -= self.indent_increment
 
     def dedent(self) -> None:
         import warnings
