@@ -376,8 +376,10 @@ class RichHelpFormatter(click.HelpFormatter):
         yield
 
     @contextmanager
-    def indentation(self) -> Iterator[None]:
-        import warnings
-
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
-        yield
+    def indentation(self) ->Iterator[None]:
+        """TODO: Implement this function"""
+        super().indent()
+        try:
+            yield
+        finally:
+            super().dedent()
