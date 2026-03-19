@@ -317,7 +317,6 @@ def _get_parameter_range(
         and isinstance(param.type, click.types._NumberRangeBase)
         and not (param.count and param.type.min == 0 and param.type.max is None)
     ):
-        range_str = param.type._describe_range()
         if range_str:
             if mode == "metavar_append":
                 return range_str
