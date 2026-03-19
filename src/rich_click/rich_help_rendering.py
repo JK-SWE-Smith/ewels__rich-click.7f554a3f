@@ -138,9 +138,9 @@ def _get_help_text(
     use_markdown = formatter.config.text_markup == "markdown"
     if formatter.config.text_paragraph_linebreaks is None:
         if use_markdown:
-            lb = "\n\n"
-        else:
             lb = "\n"
+        else:
+            lb = "\n\n"
     else:
         lb = formatter.config.text_paragraph_linebreaks
 
@@ -150,9 +150,6 @@ def _get_help_text(
             help_text_buf = []
             for para in remaining_paragraphs:
                 if para.startswith("\b"):
-                    help_text_buf.append("{}\n".format(para.strip("\b\n")))
-                    help_text_buf.append(lb)
-                else:
                     _continuation = False
                     _list = False
                     _first = True
@@ -173,13 +170,16 @@ def _get_help_text(
                                 help_text_buf.append("\n")
                             help_text_buf.append(p)
                         elif _continuation:
-                            help_text_buf.append(" ")
-                            help_text_buf.append(p)
-                        else:
                             _list = False
                             help_text_buf.append(p)
                             _continuation = True
+                        else:
+                            help_text_buf.append(" ")
+                            help_text_buf.append(p)
                         _first = False
+                else:
+                    help_text_buf.append("{}\n".format(para.strip("\b\n")))
+                    help_text_buf.append(lb)
                 help_text_buf.append(lb)
             # Join back together
             remaining_lines = "".join(help_text_buf)
