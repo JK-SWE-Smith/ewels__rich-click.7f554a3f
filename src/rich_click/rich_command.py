@@ -61,58 +61,16 @@ class RichCommand(Command):
     context_class: Type[RichContext] = RichContext
     _formatter: Optional[RichHelpFormatter] = None
 
-    def __init__(
+    def get_rich_table_row(
         self,
-        *args: Any,
-        aliases: Optional[Iterable[str]] = None,
-        panels: Optional[List["RichPanel[Any, Any]"]] = None,
-        panel: Optional[Union[str, List[str]]] = None,
-        **kwargs: Any,
-    ) -> None:
-        """Create Rich Command instance."""
-        super().__init__(*args, **kwargs)
-        self.panel = panel
-        self.panels: List["RichPanel[Any, Any]"] = panels or []
-        self.aliases: Iterable[str] = aliases or []
-        if not hasattr(self, "_help_option"):
-            self._help_option = None
+        ctx: "RichContext",
+        formatter: "RichHelpFormatter",
+        panel: Optional["RichCommandPanel"] = None,
+    ) -> "RichPanelRow":
+        """Create a row for the rich table corresponding with this parameter."""
+        from rich_click.rich_help_rendering import get_command_rich_table_row
 
-    @property
-    def console(self) -> Optional["Console"]:
-        """
-        Rich Console.
-
-        This is a separate instance from the help formatter that allows full control of the
-        console configuration.
-
-        See `rich_config` decorator for how to apply the settings.
-        """
-        warnings.warn(
-            "RichCommand.console is deprecated. Please use the click.Context's console instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return self.context_settings.get("rich_console")
-
-    def to_info_dict(self, ctx: click.Context) -> Dict[str, Any]:
-        info = super().to_info_dict(ctx)
-        info["panels"] = [p.to_info_dict(ctx) for p in self.panels]
-        info["aliases"] = list(self.aliases) if self.aliases is not None else None
-        return info
-
-    @property
-    def help_config(self) -> Optional[RichHelpConfiguration]:
-        """Rich Help Configuration."""
-        warnings.warn(
-            "RichCommand.help_config is deprecated. Please use the click.Context's help config instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-
-        cfg = self.context_settings.get("rich_help_config")
-        if isinstance(cfg, Mapping):
-            return RichHelpConfiguration(**cfg)
-        return cfg
+        return get_command_rich_table_row(self, ctx, formatter, panel)
 
     def _generate_rich_help_config(self) -> RichHelpConfiguration:
         """
@@ -131,30 +89,6 @@ class RichCommand(Command):
             click.echo(f"{e.__class__.__name__}{e.args}", file=sys.stderr)
         return RichHelpConfiguration()
 
-    def _error_formatter(self) -> RichHelpFormatter:
-        from click import get_current_context
-
-        def _get_formatter() -> RichHelpFormatter:
-            config = self._generate_rich_help_config()
-            formatter = self.context_class.formatter_class(
-                config=config,
-                export_console_as=(
-                    self.context_class.export_console_as if self.context_class.errors_in_output_format else None
-                ),
-            )
-            return formatter
-
-        try:
-            ctx: RichContext = get_current_context()  # type: ignore[assignment]
-        except RuntimeError:
-            formatter = _get_formatter()
-        else:
-            if not isinstance(ctx, RichContext):
-                formatter = _get_formatter()
-            else:
-                formatter = ctx.make_formatter(error_mode=True)
-        return formatter
-
     @overload
     def main(
         self,
@@ -165,15 +99,21 @@ class RichCommand(Command):
         **extra: Any,
     ) -> NoReturn: ...
 
-    @overload
-    def main(
+    def __init__(
         self,
-        args: Sequence[str] | None = None,
-        prog_name: str | None = None,
-        complete_var: str | None = None,
-        standalone_mode: bool = ...,
-        **extra: Any,
-    ) -> Any: ...
+        *args: Any,
+        aliases: Optional[Iterable[str]] = None,
+        panels: Optional[List["RichPanel[Any, Any]"]] = None,
+        panel: Optional[Union[str, List[str]]] = None,
+        **kwargs: Any,
+    ) -> None:
+        """Create Rich Command instance."""
+        super().__init__(*args, **kwargs)
+        self.panel = panel
+        self.panels: List["RichPanel[Any, Any]"] = panels or []
+        self.aliases: Iterable[str] = aliases or []
+        if not hasattr(self, "_help_option"):
+            self._help_option = None
 
     def main(
         self,
@@ -266,17 +206,56 @@ class RichCommand(Command):
             finally:
                 sys.exit(1)
 
-    # Mypy complains about Liskov substitution principle violations.
-    # We opt to ignore mypy here.
+    @overload
+    def main(
+        self,
+        args: Sequence[str] | None = None,
+        prog_name: str | None = None,
+        complete_var: str | None = None,
+        standalone_mode: bool = ...,
+        **extra: Any,
+    ) -> Any: ...
 
-    def format_help(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
-        if OVERRIDES_GUARD:
-            prevent_incompatible_overrides(self, "RichCommand", ctx, formatter)
+    def _error_formatter(self) -> RichHelpFormatter:
+        from click import get_current_context
+
+        def _get_formatter() -> RichHelpFormatter:
+            config = self._generate_rich_help_config()
+            formatter = self.context_class.formatter_class(
+                config=config,
+                export_console_as=(
+                    self.context_class.export_console_as if self.context_class.errors_in_output_format else None
+                ),
+            )
+            return formatter
+
+        try:
+            ctx: RichContext = get_current_context()  # type: ignore[assignment]
+        except RuntimeError:
+            formatter = _get_formatter()
         else:
-            self.format_usage(ctx, formatter)
-            self.format_help_text(ctx, formatter)
-            self.format_options(ctx, formatter)
-            self.format_epilog(ctx, formatter)
+            if not isinstance(ctx, RichContext):
+                formatter = _get_formatter()
+            else:
+                formatter = ctx.make_formatter(error_mode=True)
+        return formatter
+
+    @property
+    def console(self) -> Optional["Console"]:
+        """
+        Rich Console.
+
+        This is a separate instance from the help formatter that allows full control of the
+        console configuration.
+
+        See `rich_config` decorator for how to apply the settings.
+        """
+        warnings.warn(
+            "RichCommand.console is deprecated. Please use the click.Context's console instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.context_settings.get("rich_console")
 
     def format_help_text(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
         from rich_click.rich_help_rendering import get_rich_help_text
@@ -300,10 +279,41 @@ class RichCommand(Command):
             if not isinstance(p.renderable, Table) or len(p.renderable.rows) > 0:
                 formatter.write(p)  # type: ignore[arg-type]
 
-    def format_epilog(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
-        from rich_click.rich_help_rendering import get_rich_epilog
+    def add_panel(self, panel: "RichPanel[Any, Any]") -> None:
+        """Add a RichPanel to the RichCommand."""
+        self.panels.append(panel)
 
-        get_rich_epilog(self, ctx, formatter)
+    @property
+    def help_config(self) -> Optional[RichHelpConfiguration]:
+        """Rich Help Configuration."""
+        warnings.warn(
+            "RichCommand.help_config is deprecated. Please use the click.Context's help config instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+
+        cfg = self.context_settings.get("rich_help_config")
+        if isinstance(cfg, Mapping):
+            return RichHelpConfiguration(**cfg)
+        return cfg
+
+    def to_info_dict(self, ctx: click.Context) -> Dict[str, Any]:
+        info = super().to_info_dict(ctx)
+        info["panels"] = [p.to_info_dict(ctx) for p in self.panels]
+        info["aliases"] = list(self.aliases) if self.aliases is not None else None
+        return info
+
+    # Mypy complains about Liskov substitution principle violations.
+    # We opt to ignore mypy here.
+
+    def format_help(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
+        if OVERRIDES_GUARD:
+            prevent_incompatible_overrides(self, "RichCommand", ctx, formatter)
+        else:
+            self.format_usage(ctx, formatter)
+            self.format_help_text(ctx, formatter)
+            self.format_options(ctx, formatter)
+            self.format_epilog(ctx, formatter)
 
     def get_help_option(self, ctx: click.Context) -> Union[click.Option, None]:
         """
@@ -333,20 +343,10 @@ class RichCommand(Command):
 
         return self._help_option
 
-    def get_rich_table_row(
-        self,
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-        panel: Optional["RichCommandPanel"] = None,
-    ) -> "RichPanelRow":
-        """Create a row for the rich table corresponding with this parameter."""
-        from rich_click.rich_help_rendering import get_command_rich_table_row
+    def format_epilog(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
+        from rich_click.rich_help_rendering import get_rich_epilog
 
-        return get_command_rich_table_row(self, ctx, formatter, panel)
-
-    def add_panel(self, panel: "RichPanel[Any, Any]") -> None:
-        """Add a RichPanel to the RichCommand."""
-        self.panels.append(panel)
+        get_rich_epilog(self, ctx, formatter)
 
 
 class RichGroup(RichCommand, Group):
