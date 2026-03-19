@@ -666,8 +666,8 @@ def get_help_parameter(
         "required": _get_parameter_required,
         "envvar": _get_parameter_env_var,
         "default": _get_parameter_default,
-        "metavar": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=True),
-        "metavar_short": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=False),
+        "metavar": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=False),
+        "metavar_short": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=True),
         "range": lambda param, ctx, formatter: _get_parameter_range(param, ctx, formatter, mode="help"),
         "deprecated": _get_parameter_deprecated,
     }
@@ -676,16 +676,9 @@ def get_help_parameter(
     for sec in formatter.config.options_table_help_sections:
         sections.append(section_callbacks[sec](param, ctx, formatter))
 
-    # Use Columns - this allows us to group different renderable types
-    # (Text, Markdown) onto a single line.
     if formatter.config.text_markup == "markdown" or not all([isinstance(i, Text) or i is None for i in sections]):
         return Columns([i for i in sections if i])
     else:
-        # Weird but necessary--
-        # in order to keep things flush, the last column of the table must be of type Columns().
-        # (We are assuming here 'help' is always last, which is not necessarily the case of course.)
-        # In a 2.0 of rich-click we will try to do something nicer than this.
-        # But in 1.x all other solutions would be too breaking.
         return Columns(
             [
                 Text(" ", overflow="fold", style=formatter.config.style_option_help).join(
