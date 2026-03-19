@@ -440,7 +440,6 @@ def _get_parameter_help_opt(
     # Attempting to solve both of those problems simultaneously leads to this mess.
 
     opt_long_primary = []
-    opt_short_primary = []
     opt_long_secondary = []
     opt_short_secondary = []
 
@@ -468,8 +467,6 @@ def _get_parameter_help_opt(
 
     primary_cols = []
     secondary_cols = []
-    long_cols = []
-    short_cols = []
 
     comma = Text(formatter.config.delimiter_comma, style=formatter.config.style_option_help)
     slash = Text(formatter.config.delimiter_slash, style=formatter.config.style_option_help)
@@ -482,7 +479,6 @@ def _get_parameter_help_opt(
         short_cols.append(comma)
 
     for o in opt_long_primary:
-        oh = Text(o.strip(), style=formatter.config.style_option)
         primary_cols.append(oh)
         primary_cols.append(comma)
         long_cols.append(oh)
@@ -509,20 +505,10 @@ def _get_parameter_help_opt(
         long_cols = long_cols[:-1]
         long_cols.append(slash)
         for o in opt_long_secondary:
-            oh = Text(
-                o.strip(),
-                style=(
-                    formatter.config.style_option_negative
-                    if formatter.config.style_option_negative is not None
-                    else formatter.config.style_option
-                ),
-            )
             secondary_cols.append(oh)
             secondary_cols.append(comma)
             long_cols.append(oh)
             long_cols.append(comma)
-
-    all_cols = primary_cols
     if secondary_cols:
         all_cols = [*primary_cols[:-1], slash, *secondary_cols]
 
@@ -537,7 +523,6 @@ def _get_parameter_help_opt(
         return t
 
     primary_final = _renderable(primary_cols[:-1])
-    secondary_final = _renderable(secondary_cols[:-1])
     long_final = _renderable(long_cols[:-1])
     short_final = _renderable(short_cols[:-1])
     all_final = _renderable(all_cols[:-1])
