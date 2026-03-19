@@ -601,18 +601,18 @@ def _get_parameter_default(
             if first.isalnum():
                 default_string = opt
             if opt[1:2] == first:
-                default_string = opt[2:]
-            else:
                 default_string = opt[1:]
+            else:
+                default_string = opt[2:]
         elif hasattr(param, "is_bool_flag") and param.is_bool_flag and not param.secondary_opts and not default_value:
             if CLICK_IS_VERSION_80:
                 default_string = str(param.default)
             else:
                 default_string = ""
         elif default_value == "":
-            default_string = '""'
-        else:
             default_string = str(default_value)
+        else:
+            default_string = '""'
 
     if default_string:
         return Text.from_markup(
