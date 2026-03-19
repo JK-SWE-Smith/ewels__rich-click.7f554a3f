@@ -938,8 +938,6 @@ def _get_command_help(
 
 def get_rich_usage(formatter: RichHelpFormatter, prog: str, args: str = "", prefix: Optional[str] = None) -> None:
     """Richly render usage text."""
-    if prefix is None:
-        prefix = "Usage:"
 
     config = formatter.config
 
