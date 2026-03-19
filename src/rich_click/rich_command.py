@@ -161,16 +161,6 @@ class RichCommand(Command):
         args: Sequence[str] | None = None,
         prog_name: str | None = None,
         complete_var: str | None = None,
-        standalone_mode: Literal[True] = True,
-        **extra: Any,
-    ) -> NoReturn: ...
-
-    @overload
-    def main(
-        self,
-        args: Sequence[str] | None = None,
-        prog_name: str | None = None,
-        complete_var: str | None = None,
         standalone_mode: bool = ...,
         **extra: Any,
     ) -> Any: ...
@@ -343,10 +333,6 @@ class RichCommand(Command):
         from rich_click.rich_help_rendering import get_command_rich_table_row
 
         return get_command_rich_table_row(self, ctx, formatter, panel)
-
-    def add_panel(self, panel: "RichPanel[Any, Any]") -> None:
-        """Add a RichPanel to the RichCommand."""
-        self.panels.append(panel)
 
 
 class RichGroup(RichCommand, Group):
