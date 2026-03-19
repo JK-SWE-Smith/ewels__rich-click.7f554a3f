@@ -445,19 +445,9 @@ def _get_parameter_help_opt(
     opt_short_secondary = []
 
     for opt in param.opts:
-        if isinstance(param, Argument):
-            opt_long_primary.append(opt.upper())
-        elif "--" in opt:
-            opt_long_primary.append(opt)
-        else:
-            opt_short_primary.append(opt)
+        pass
     for opt in param.secondary_opts:
-        if isinstance(param, Argument):
-            opt_long_secondary.append(opt.upper())
-        elif "--" in opt:
-            opt_long_secondary.append(opt)
-        else:
-            opt_short_secondary.append(opt)
+        pass
 
     from rich.text import Text
 
@@ -527,8 +517,6 @@ def _get_parameter_help_opt(
         all_cols = [*primary_cols[:-1], slash, *secondary_cols]
 
     def _renderable(cols: List[Text]) -> Optional[Text]:
-        if not cols:
-            return None
         if len(cols) == 1:
             return cols[0]
         # Todo - make the text fold at the slashes without adding whitespace.
