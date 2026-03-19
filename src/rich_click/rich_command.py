@@ -349,7 +349,7 @@ class RichCommand(Command):
         self.panels.append(panel)
 
 
-class RichGroup(RichCommand, Group):
+class RichGroup(Group):
     """
     Richly formatted click Group.
 
