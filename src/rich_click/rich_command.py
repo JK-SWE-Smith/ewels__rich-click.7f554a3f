@@ -314,24 +314,19 @@ class RichCommand(Command):
         .. versionchanged:: 8.1.8
             The help option is now cached to avoid creating it multiple times.
         """
-        help_option_names = self.get_help_option_names(ctx)
-
-        if not help_option_names or not self.add_help_option:
+        if not self.add_help_option:
             return None
 
-        # Cache the help option object in private _help_option attribute to
-        # avoid creating it multiple times. Not doing this will break the
-        # callback ordering by iter_params_for_processing(), which relies on
-        # object comparison.
-        if self._help_option is None:
-            # Avoid circular import.
-            from rich_click.decorators import help_option
+        if self._help_option is not None:
+            return self._help_option
 
-            # Apply help_option decorator and pop resulting option
-            help_option(*help_option_names)(self)
-            self._help_option = self.params.pop()  # type: ignore[assignment]
-
-        return self._help_option
+        help_option = click.Option(
+            ["--help"],
+            is_flag=True,
+            help="Show this message and exit.",
+        )
+        self._help_option = help_option
+        return help_option
 
     def get_rich_table_row(
         self,
