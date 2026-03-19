@@ -991,33 +991,20 @@ def get_rich_help_text(self: Command, ctx: RichContext, formatter: RichHelpForma
         )
 
 
-def get_rich_epilog(
-    self: Command,
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-) -> None:
+def get_rich_epilog(self: Command, ctx: RichContext, formatter: RichHelpFormatter) -> None:
     """Richly render a click Command's epilog if it exists."""
     if self.epilog:
-        # Remove single linebreaks, replace double with single
-        lines = self.epilog.split("\n\n")
-        if isinstance(self.epilog, JupyterMixin):  # Handles Text and Markdown
-            epilog = self.epilog
-        else:
-            epilog = "\n".join([x.replace("\n", " ").strip() for x in lines])  # type: ignore[assignment]
-            epilog = formatter.rich_text(epilog, formatter.config.style_epilog_text)  # type: ignore[assignment]
         formatter.write(
             Padding(
-                Align(epilog, pad=False), formatter.config.padding_epilog, style=formatter.config.style_padding_epilog
-            )
-        )
-
-    # Footer text if we have it
-    if formatter.config.footer_text:
-        formatter.write(
-            Padding(
-                formatter.rich_text(formatter.config.footer_text, formatter.config.style_footer_text),
-                formatter.config.padding_footer_text,
-                style=formatter.config.style_padding_epilog,
+                Align(
+                    formatter.rich_text(
+                        inspect.cleandoc(self.epilog),
+                        formatter.config.style_helptext,
+                    ),
+                    pad=False,
+                ),
+                formatter.config.padding_helptext,
+                style=formatter.config.style_padding_helptext,
             )
         )
 
