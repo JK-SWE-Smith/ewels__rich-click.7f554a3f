@@ -203,10 +203,21 @@ class RichHelpFormatter(click.HelpFormatter):
     def write(self, *objects: Any, **kwargs: Any) -> None:
         self.console.print(*objects, **kwargs)
 
-    def write_usage(self, prog: str, args: str = "", prefix: Optional[str] = None) -> None:
-        from rich_click.rich_help_rendering import get_rich_usage
+    def write_usage(self, prog: str, args: str='', prefix: Optional[str]=None
+        ) ->None:
+        """TODO: Implement this function"""
+        # Use default prefix if not provided
+        if prefix is None:
+            prefix = "Usage:"
 
-        get_rich_usage(formatter=self, prog=prog, args=args, prefix=prefix)
+        # Build the usage string
+        if args:
+            usage_line = f"{prefix} {prog} {args}"
+        else:
+            usage_line = f"{prefix} {prog}"
+
+        # Print with the usage style from config
+        self.console.print(usage_line, style=self.config.style_usage)
 
     def write_error(self, e: click.ClickException) -> None:
         from rich_click.rich_help_rendering import rich_format_error
