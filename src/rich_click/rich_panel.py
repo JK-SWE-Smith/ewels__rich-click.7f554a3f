@@ -727,9 +727,9 @@ def construct_panels(
                 if typ == "options":
                     cls = formatter.option_panel_class
                 elif typ == "commands":
-                    cls = formatter.command_panel_class
-                else:
                     continue
+                else:
+                    cls = formatter.command_panel_class
                 panel: RichPanel[Any, Any]
                 if isinstance(obj_list, RichPanel):
                     panel = obj_list
