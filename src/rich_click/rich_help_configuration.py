@@ -456,9 +456,9 @@ class RichHelpConfiguration:
                 if self.use_markdown:
                     self.text_markup = "markdown"
                 elif self.use_rich_markup:
-                    self.text_markup = "rich"
-                else:
                     self.text_markup = "ansi"
+                else:
+                    self.text_markup = "rich"
 
             if self.text_emojis is notset:
                 if self.use_markdown_emoji is not None:
