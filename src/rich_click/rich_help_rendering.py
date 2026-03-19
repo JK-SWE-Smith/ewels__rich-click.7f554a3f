@@ -247,42 +247,32 @@ def _get_parameter_deprecated(
     return _get_deprecated_text(getattr(param, "deprecated"), formatter)
 
 
-def _get_parameter_help(
-    param: Union[click.Argument, click.Option, RichParameter],
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-) -> Optional[Union["Markdown", Text]]:
-    base_help_txt = getattr(param, "help", None)
-    if not base_help_txt:
+def _get_parameter_help(param: Union[click.Argument, click.Option,
+    RichParameter], ctx: RichContext, formatter: RichHelpFormatter) ->Optional[
+    Union['Markdown', Text]]:
+    """TODO: Implement this function"""
+    # Get the help text from the parameter
+    help_text = getattr(param, "help", None)
+    
+    if not help_text:
         return None
-
-    if TYPE_CHECKING:  # pragma: no cover
-        assert isinstance(param, click.Option)
-        assert hasattr(param, "help")
-        assert isinstance(param.help, str)
-
-    paragraphs = base_help_txt.split("\n\n")
-
-    # Remove single linebreaks
-    if not formatter.config.use_markdown and not formatter.config.text_markup == "markdown":
-        paragraphs = [
-            x.replace("\n", " ").strip() if not x.startswith("\b") else "{}\n".format(x.strip("\b\n"))
-            for x in paragraphs
-        ]
-    help_text = "\n".join(paragraphs).strip()
-
-    # `Deprecated` is included in base help text; remove it here.
-    if getattr(param, "deprecated", None):
-        if isinstance(getattr(param, "deprecated"), str):
-            help_text = re.sub(r"\(DEPRECATED: .*?\)$", "", help_text)
-        else:
-            help_text = re.sub(r"\(DEPRECATED\)$", "", help_text)
-
-    if getattr(param, "help_style", None) is None:
-        style = formatter.config.style_option_help
-    else:
-        style = param.help_style  # type: ignore[attr-defined]
-    return formatter.rich_text(help_text, style)
+    
+    # Clean up the help text
+    help_text = inspect.cleandoc(help_text)
+    
+    # Trim off anything that comes after \f on its own line
+    help_text = help_text.partition("\f")[0]
+    
+    # Get the first paragraph
+    first_line = help_text.split("\n\n")[0]
+    
+    # Remove single linebreaks if not markdown
+    if not formatter.config.text_markup == "markdown":
+        if not first_line.startswith("\b"):
+            first_line = first_line.replace("\n", " ")
+    
+    # Render the help text using the formatter
+    return formatter.rich_text(first_line.strip(), formatter.config.style_helptext_first_line)
 
 
 @overload
