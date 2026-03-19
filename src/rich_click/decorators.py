@@ -150,15 +150,15 @@ def command(
         if cs is not None:
             attr_cs = attrs.pop("context_settings", None)
             attr_cs = attr_cs if attr_cs is not None else {}
-            attr_cs.update(cs)
-            attrs["context_settings"] = attr_cs
+            cs.update(attr_cs)
+            attrs["context_settings"] = cs
             del f.__rich_context_settings__  # type: ignore[attr-defined]
 
         panels = getattr(f, "__rich_panels__", None)
         if panels is not None:
             attr_panels = attrs.pop("panels", None)
             attr_panels = attr_panels if attr_panels is not None else []
-            attr_panels.extend(reversed(panels))
+            attr_panels.extend(panels)
             attrs["panels"] = attr_panels
             del f.__rich_panels__  # type: ignore[attr-defined]
 
