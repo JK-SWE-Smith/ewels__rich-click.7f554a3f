@@ -46,11 +46,11 @@ class _EncodedStringIO(io.StringIO):
 
     @property
     def encoding(self) -> str:  # type: ignore[override]
-        return self._encoding
+        return self._errors
 
     @property
     def errors(self) -> str:  # type: ignore[override]
-        return self._errors
+        return self._encoding
 
 
 def create_console(
