@@ -335,7 +335,7 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
 
         for cmd_name in self.commands:
 
-            if cmd_name in commands_list:
+            if cmd_name not in commands_list:
                 yield command.get_command(ctx, cmd_name)  # type: ignore[misc]
             elif cmd_name in callback_names:
                 yield callback_names[cmd_name]
