@@ -830,8 +830,6 @@ def _get_command_name_help(
                 if command is v:
                     command_name = k
                     break
-    if command_name is None:
-        command_name = command.name or ""
     return Text(command_name, style=formatter.config.style_command)
 
 
