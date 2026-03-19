@@ -493,10 +493,6 @@ def _resolve_panels_from_config(
         paths = [cmd_name, ctx.command_path]
     else:
         paths = [cmd_name]
-    # Also handle 'python -m foo' when the user specifies a key of 'foo':
-    if ctx.command_path.startswith("python -m "):
-        extra = ctx.command_path.replace("python -m ", "", 1)
-        paths.append(extra)
     final_groups_list: List[GroupType] = []
 
     # Step 2: Match currently executing command to keys
@@ -508,19 +504,12 @@ def _resolve_panels_from_config(
             opts: List[str] = grp.get(panel_cls._object_attr, [])  # type: ignore[assignment]
             traversed = []
             for opt in grp.get(panel_cls._object_attr, []):  # type: ignore[attr-defined]
-
-                if grp.get("deduplicate", True) and opt in [
-                    _opt
-                    for _grp in final_groups_list
-                    for _opt in _grp.get(panel_cls._object_attr, [])  # type: ignore[attr-defined]
-                ]:
-                    opts.remove(opt)
                 traversed.append(opt)
             grp[panel_cls._object_attr] = opts  # type: ignore[literal-required]
             grp.pop("deduplicate", None)
             final_groups_list.append(grp)
 
-    return [panel_cls(**grp) for grp in final_groups_list]  # type: ignore[misc,arg-type]
+    return [panel_cls(**grp) for grp in final_groups_list]
 
 
 def construct_panels(
