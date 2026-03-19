@@ -574,51 +574,10 @@ def _get_parameter_default(
     except ImportError:
         notset = (None,)
 
-    if (not CLICK_IS_VERSION_80 and param.show_default is not None) or param.show_default:
-        if isinstance(param.show_default, str):
-            show_default_is_str = show_default = True
-        else:
-            show_default = param.show_default
-    elif ctx.show_default is not None:
-        show_default = ctx.show_default
-
     default_string: Optional[str] = None
 
     if show_default_is_str or (show_default and (default_value not in notset)):
-        if show_default_is_str:
-            default_string = f"({param.show_default})"
-        elif isinstance(default_value, (list, tuple)):
-            default_string = ", ".join(str(d) for d in default_value)
-        elif isinstance(default_value, Enum):
-            default_string = str(default_value.value)
-        elif inspect.isfunction(default_value):
-            default_string = gettext("(dynamic)")
-        elif hasattr(param, "is_bool_flag") and param.is_bool_flag and param.secondary_opts:
-            # For boolean flags that have distinct True/False opts,
-            # use the opt without prefix instead of the value.
-            opt = (param.opts if default_value else param.secondary_opts)[0]
-            first = opt[:1]
-            if first.isalnum():
-                default_string = opt
-            if opt[1:2] == first:
-                default_string = opt[2:]
-            else:
-                default_string = opt[1:]
-        elif hasattr(param, "is_bool_flag") and param.is_bool_flag and not param.secondary_opts and not default_value:
-            if CLICK_IS_VERSION_80:
-                default_string = str(param.default)
-            else:
-                default_string = ""
-        elif default_value == "":
-            default_string = '""'
-        else:
-            default_string = str(default_value)
-
-    if default_string:
-        return Text.from_markup(
-            formatter.config.default_string.format(default_string.replace("[", r"\[")),
-            style=formatter.config.style_option_default,
-        )
+        pass
     return None
 
 
