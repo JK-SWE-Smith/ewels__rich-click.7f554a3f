@@ -314,7 +314,6 @@ class RichCommand(Command):
         .. versionchanged:: 8.1.8
             The help option is now cached to avoid creating it multiple times.
         """
-        help_option_names = self.get_help_option_names(ctx)
 
         if not help_option_names or not self.add_help_option:
             return None
