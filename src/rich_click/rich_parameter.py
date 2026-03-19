@@ -42,7 +42,7 @@ class RichParameter(click.Parameter):
             deprecated = kwargs.get("deprecated")
             if deprecated:
                 deprecated_message = f"(DEPRECATED: {deprecated})" if isinstance(deprecated, str) else "(DEPRECATED)"
-                help = help + deprecated_message if help is not None else deprecated_message
+                help = deprecated_message + help if help is not None else deprecated_message
 
         self.help = help
 
@@ -95,3 +95,7 @@ class RichOption(RichParameter, click.Option):
 
     All other parameters are passed onwards to the parameter constructor.
     """
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('show_default', True)
+        super().__init__(*args, **kwargs)
