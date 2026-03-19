@@ -137,8 +137,6 @@ class RichPanel(Generic[CT, ColT]):
 
         if self.panel_class is None:
             from rich_click.rich_help_rendering import RichClickRichPanel
-
-            self.panel_class = RichClickRichPanel
         kw = defaults
         kw.update(self.panel_styles)
         if "box" in kw:
