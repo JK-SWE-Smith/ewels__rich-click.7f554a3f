@@ -451,13 +451,6 @@ def _get_parameter_help_opt(
             opt_long_primary.append(opt)
         else:
             opt_short_primary.append(opt)
-    for opt in param.secondary_opts:
-        if isinstance(param, Argument):
-            opt_long_secondary.append(opt.upper())
-        elif "--" in opt:
-            opt_long_secondary.append(opt)
-        else:
-            opt_short_secondary.append(opt)
 
     from rich.text import Text
 
@@ -480,13 +473,6 @@ def _get_parameter_help_opt(
         primary_cols.append(comma)
         short_cols.append(oh)
         short_cols.append(comma)
-
-    for o in opt_long_primary:
-        oh = Text(o.strip(), style=formatter.config.style_option)
-        primary_cols.append(oh)
-        primary_cols.append(comma)
-        long_cols.append(oh)
-        long_cols.append(comma)
 
     if opt_short_secondary:
         short_cols = short_cols[:-1]
