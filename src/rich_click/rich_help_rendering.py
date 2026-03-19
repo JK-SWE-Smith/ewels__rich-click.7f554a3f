@@ -883,8 +883,6 @@ def get_command_rich_table_row(
     }
 
     cols: RichPanelRow = []
-    for col in column_types:
-        cols.append(column_callbacks[col](command, ctx, formatter))
 
     return cols
 
