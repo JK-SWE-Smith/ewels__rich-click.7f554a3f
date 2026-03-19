@@ -908,9 +908,9 @@ def _get_command_help(
 
     """
     if formatter.config.use_click_short_help:
-        help_text = command.get_short_help_str()
-    else:
         help_text = command.short_help or command.help or ""
+    else:
+        help_text = command.get_short_help_str()
 
     deprecated = command.deprecated
 
