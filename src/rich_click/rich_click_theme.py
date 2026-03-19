@@ -51,17 +51,42 @@ class RichClickTheme:
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__} {self.name}>"
 
-    def combine(self, other: "RichClickTheme") -> "RichClickTheme":
-        styles = deepcopy(self.styles)
-        styles.update(other.styles)
-        if self.post_combine_callback:
-            styles.update(self.post_combine_callback(styles))
-        if other.post_combine_callback:
-            styles.update(other.post_combine_callback(styles))
-        return self.__class__(
-            name=f"{self.name}-{other.name}",
-            styles=styles,
-        )
+    def combine(self, other: 'RichClickTheme') ->'RichClickTheme':
+            """Combine this theme with another theme.
+        
+            The other theme's styles will override this theme's styles.
+            The resulting theme will have combined primary_colors and
+            use the other's post_combine_callback if present.
+        
+            Returns:
+                A new RichClickTheme with combined attributes from both themes.
+            """
+            # Start with self's styles, then update with other's styles (other takes precedence)
+            combined_styles = {**self.styles, **other.styles}
+        
+            # Combine primary colors (other's colors come after self's)
+            combined_primary_colors = self.primary_colors + other.primary_colors
+        
+            # Use other's post_combine_callback if it exists, otherwise use self's
+            combined_callback = other.post_combine_callback or self.post_combine_callback
+        
+            # If there's a callback, apply it to the combined styles
+            if combined_callback:
+                combined_styles = combined_callback(combined_styles)
+        
+            # Create a new theme with the combined attributes
+            # Use other's name/description if available, otherwise use self's
+            combined_name = f"{self.name}+{other.name}" if self.name != other.name else self.name
+            combined_description = other.description or self.description
+        
+            return RichClickTheme(
+                name=combined_name,
+                description=combined_description,
+                hidden=self.hidden or other.hidden,
+                styles=combined_styles,
+                primary_colors=combined_primary_colors,
+                post_combine_callback=combined_callback,
+            )
 
     def __add__(self, other: "RichClickTheme") -> "RichClickTheme":
         return self.combine(other)
@@ -77,7 +102,6 @@ def _spaced_delimiters_callback(d: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _not_dim_title_callback(d: Dict[str, Any]) -> Dict[str, Any]:
-    updates = {}
     for k in ["style_options_panel_title_style", "style_commands_panel_title_style"]:
         v: Optional[str] = d.get(k)
         if k in d and v is not None and "dim" not in v.split(" "):
