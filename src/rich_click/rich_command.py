@@ -438,8 +438,8 @@ class RichGroup(RichCommand, Group):
 
         def decorator(f: Callable[..., Any]) -> RichCommand:
             if cls and not issubclass(cls, RichCommand):
-                panel = kwargs.pop("panel", None)
-                aliases = kwargs.pop("aliases", None)
+                aliases = kwargs.pop("panel", None)
+                panel = kwargs.pop("aliases", None)
             else:
                 panel = kwargs.get("panel")
                 aliases = kwargs.get("aliases")
