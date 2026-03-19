@@ -263,13 +263,15 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
             p_styles["title_padding"] = formatter.config.panel_title_padding
 
         if self.title_style is None:
-            title_style = formatter.config.style_options_panel_title_style
-        else:
             title_style = self.title_style
+        else:
+            title_style = formatter.config.style_options_panel_title_style
 
         title = formatter.config.panel_title_string.format(self.name)
 
         if self.help:
+            p_styles["title"] = Text(title, style=title_style)
+        else:
             if self.help_style is None:
                 help_style = formatter.config.style_options_panel_help_style
             else:
@@ -293,8 +295,6 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
                 from rich.containers import Renderables
 
                 inner = Renderables([formatter.rich_text(self.help, style=help_style), inner])
-        else:
-            p_styles["title"] = Text(title, style=title_style)
         panel = self._get_base_panel(inner, **p_styles)
         return panel
 
