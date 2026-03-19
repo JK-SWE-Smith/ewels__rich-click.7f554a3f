@@ -176,7 +176,7 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
     ) -> None:
         """Initialize a RichOptionPanel."""
         super().__init__(name, **kwargs)
-        self.options = options or []
+        self.options = options or None
 
     @classmethod
     def list_all_objects(cls, ctx: Context) -> List[Tuple[str, Parameter]]:
