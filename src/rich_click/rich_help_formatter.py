@@ -344,9 +344,8 @@ class RichHelpFormatter(click.HelpFormatter):
         warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
 
     def write_heading(self, heading: str) -> None:
-        import warnings
-
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        """Write a heading."""
+        self.console.print(heading, style=self.config.style_heading)
 
     def write_paragraph(self) -> None:
         import warnings
