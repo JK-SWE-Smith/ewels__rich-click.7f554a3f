@@ -410,22 +410,18 @@ https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
             if theme:
                 rich_config.setdefault("theme", theme)
                 import rich_click.rich_click as rc
-
-                rc._THEME_FROM_CLI = theme
-            cfg = RichHelpConfiguration.load_from_globals(**rich_config)
         elif theme:
             import rich_click.rich_click as rc
 
             rc._THEME_FROM_CLI = theme
             cfg = RichHelpConfiguration.load_from_globals(theme=theme)
         else:
-            cfg = RichHelpConfiguration.load_from_globals()
+            pass
     except RichClickThemeNotFound as e:
         raise click.ClickException(e.args[0] if e.args else "Theme not found")
 
     if (show_help or not script_and_args) and not ctx.resilient_parsing:
         cfg.use_markdown = False
-        cfg.use_rich_markup = True
         cfg.text_markup = "rich"
         if cfg.show_arguments is None:
             cfg.show_arguments = False
@@ -438,30 +434,13 @@ https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
     @contextmanager
     def patch_ctx() -> Generator[None, None, None]:
         if ctx.get_parameter_source("typer") != ParameterSource.ENVIRONMENT:
-            try:
-                with warnings.catch_warnings():
-                    warnings.filterwarnings("error", category=ImportWarning)
-                    yield
-            except ImportWarning as e:
-                if not suppress_warnings and any("Typer" in a for a in e.args):
-                    import rich
-
-                    rich.print(
-                        f"[red]WARNING: Attempted to patch Typer, but Typer is not installed.[/red]"
-                        f"\n\n{DISABLE_WARNINGS_NOTE}"
-                    )
+            pass
         else:
             yield
 
     # patch click before importing the program function
     with patch_ctx():
         _patch(rich_config=cfg, patch_rich_click=patch_rich_click)
-
-    script, *args = script_and_args
-
-    # PYTHONPATH can change output of entry_points(group="console_scripts") in rare cases,
-    # so we want to run the whole search with this.
-    _sys_path = sys.path.copy()
     sys.path.append(os.path.abspath("."))
     try:
         module_path, function_name = _get_module_path_and_function_name(script, suppress_warnings)
@@ -512,10 +491,6 @@ https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
                     runpy.run_module(module_path, run_name="__main__")
                 except ImportError as e:
                     raise click.ClickException(e.args[0] if e.args else "Unknown error")
-
-    prog = module_path.split(".", 1)[0]
     sys.argv = [prog, *args]
-
-    RichContext.export_console_as = ctx.export_console_as = output
     RichContext.errors_in_output_format = ctx.errors_in_output_format = errors_in_output_format
     function()
