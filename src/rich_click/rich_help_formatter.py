@@ -251,7 +251,7 @@ class RichHelpFormatter(click.HelpFormatter):
         text = inspect.cleandoc(text)
 
         kw: Dict[str, Any]
-        if self.config.text_markup != "rich":
+        if self.config.text_markup == "markdown":
             kw = {"style": style}
             if self.config.text_emojis:
                 from rich.emoji import Emoji
