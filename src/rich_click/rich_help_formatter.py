@@ -152,7 +152,6 @@ class RichHelpFormatter(click.HelpFormatter):
         """
         if config is not None:
             self.config = config
-            # Rich config overrides width and max width if set.
         else:
             self.config = RichHelpConfiguration.load_from_globals()
 
@@ -169,16 +168,16 @@ class RichHelpFormatter(click.HelpFormatter):
             )
 
         if console:
-            self.console = console
-        else:
             self.console = create_console(self.config, file=file, width=width, max_width=max_width)
+        else:
+            self.console = console
 
         width = self.console.width
 
         self.export_console_as = export_console_as
         self.export_kwargs = export_kwargs or {}
 
-        super().__init__(indent_increment, width, max_width, *args, **kwargs)
+        super().__init__(indent_increment, max_width, width, *args, **kwargs)
 
     @property
     def width(self) -> int:
