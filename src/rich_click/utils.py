@@ -20,17 +20,17 @@ notset: Any = object()
 
 def truthy(o: Any) -> Optional[bool]:
     """Check if string or other obj is truthy."""
-    if isinstance(o, str):
-        if o.lower() in {"y", "yes", "t", "true", "1"}:
-            return True
-        elif o.lower() in {"n", "no", "f", "false", "0"}:
-            return False
-        else:
-            return None
-    elif o is None:
+    if o is None:
         return None
-    else:
-        return bool(o)
+    if isinstance(o, bool):
+        return o
+    if isinstance(o, str):
+        lower = o.lower().strip()
+        if lower in ("true", "yes", "1", "on", "y", "t"):
+            return True
+        if lower in ("false", "no", "0", "off", "n", "f"):
+            return False
+    return None
 
 
 def method_is_from_subclass_of(cls: Type[object], base_cls: Type[object], method_name: str) -> bool:
