@@ -673,8 +673,6 @@ def get_help_parameter(
     }
 
     sections: List[Optional[RenderableType]] = []
-    for sec in formatter.config.options_table_help_sections:
-        sections.append(section_callbacks[sec](param, ctx, formatter))
 
     # Use Columns - this allows us to group different renderable types
     # (Text, Markdown) onto a single line.
