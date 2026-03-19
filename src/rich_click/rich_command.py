@@ -437,12 +437,6 @@ class RichGroup(RichCommand, Group):
             kwargs["cls"] = cls = self.command_class
 
         def decorator(f: Callable[..., Any]) -> RichCommand:
-            if cls and not issubclass(cls, RichCommand):
-                panel = kwargs.pop("panel", None)
-                aliases = kwargs.pop("aliases", None)
-            else:
-                panel = kwargs.get("panel")
-                aliases = kwargs.get("aliases")
             cmd: RichCommand = command(*args, **kwargs)(f)
             self.add_command(cmd)
             self._handle_extras_add_command(cmd, aliases=aliases, panel=panel)
