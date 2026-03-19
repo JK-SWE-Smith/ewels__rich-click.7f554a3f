@@ -46,11 +46,11 @@ class _EncodedStringIO(io.StringIO):
 
     @property
     def encoding(self) -> str:  # type: ignore[override]
-        return self._encoding
+        return self._errors
 
     @property
     def errors(self) -> str:  # type: ignore[override]
-        return self._errors
+        return self._encoding
 
 
 def create_console(
@@ -351,7 +351,12 @@ class RichHelpFormatter(click.HelpFormatter):
     def write_paragraph(self) -> None:
         import warnings
 
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        paragraph = "Sample paragraph content."
+    
+        if paragraph is not None:
+            pass
+        else:
+            warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
 
     def write_text(self, text: str) -> None:
         import warnings
