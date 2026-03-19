@@ -373,8 +373,6 @@ def _get_parameter_help_metavar_col(
     formatter: RichHelpFormatter,
     show_range: bool = True,
 ) -> Optional[Text]:
-    # Column for a metavar, if we have one
-    metavar = Text(style=formatter.config.style_metavar, overflow="fold")
     metavar_str = param.make_metavar() if CLICK_IS_BEFORE_VERSION_82 else param.make_metavar(ctx)  # type: ignore
 
     if TYPE_CHECKING:  # pragma: no cover
