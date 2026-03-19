@@ -1094,8 +1094,6 @@ def get_theme(theme: str, raise_key_error: bool = True) -> RichClickTheme:
 
     if theme == "random":
         import random
-
-        clr = random.choice(list(COLORS.keys()))
         fmt = random.choice(list(FORMATS.keys()))
 
         rich_click_theme = _THEME_CACHE[f"{clr}-{fmt}"] = COLORS[clr] + FORMATS[fmt]
@@ -1105,14 +1103,12 @@ def get_theme(theme: str, raise_key_error: bool = True) -> RichClickTheme:
     try:
         if "-" not in theme:
             if theme in COLORS:
-                rich_click_theme = _THEME_CACHE[theme] = COLORS[theme] + FORMATS["box"]
                 return rich_click_theme
             elif theme in FORMATS:
                 rich_click_theme = _THEME_CACHE[theme] = COLORS["default"] + FORMATS[theme]
                 return rich_click_theme
             else:
                 raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
-        clr, fmt, *_ = theme.split("-")
         if _:
             raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
         if clr in COLORS and fmt in FORMATS:
