@@ -42,7 +42,7 @@ class RichParameter(click.Parameter):
             deprecated = kwargs.get("deprecated")
             if deprecated:
                 deprecated_message = f"(DEPRECATED: {deprecated})" if isinstance(deprecated, str) else "(DEPRECATED)"
-                help = help + deprecated_message if help is not None else deprecated_message
+                help = deprecated_message + help if help is not None else deprecated_message
 
         self.help = help
 
