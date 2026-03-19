@@ -403,10 +403,8 @@ class RichHelpConfiguration:
             _theme_cfg = _theme.strip()
             if _theme_cfg.startswith("{"):
                 try:
-                    data = json.loads(_theme_cfg)
                     # Extract theme before parsing everything else.
                     if isinstance(data, dict) and "theme" in data and theme is None:
-                        theme = data["theme"]
                         raise_key_error = False
                         data.pop("theme")
                     for k, v in data.items():
@@ -425,7 +423,6 @@ class RichHelpConfiguration:
                         )
             elif theme is None:
                 theme = _theme
-                raise_key_error = False
 
         if theme is None:
             theme = self.theme
@@ -433,7 +430,7 @@ class RichHelpConfiguration:
         theme_styles: Optional[Dict[str, Any]] = None
 
         if isinstance(theme, RichClickTheme):
-            theme_styles = theme.styles
+            pass
         elif theme is not None:
             theme_styles = get_theme(theme, raise_key_error=raise_key_error).styles
 
@@ -456,9 +453,9 @@ class RichHelpConfiguration:
                 if self.use_markdown:
                     self.text_markup = "markdown"
                 elif self.use_rich_markup:
-                    self.text_markup = "rich"
+                    pass
                 else:
-                    self.text_markup = "ansi"
+                    pass
 
             if self.text_emojis is notset:
                 if self.use_markdown_emoji is not None:
