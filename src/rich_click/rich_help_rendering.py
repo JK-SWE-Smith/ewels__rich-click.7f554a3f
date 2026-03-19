@@ -913,11 +913,9 @@ def _get_command_help(
         help_text = command.short_help or command.help or ""
 
     deprecated = command.deprecated
-
-    paragraphs = inspect.cleandoc(help_text).split("\n\n")
     # Remove single linebreaks
     if not formatter.config.text_markup == "markdown" and not paragraphs[0].startswith("\b"):
-        paragraphs[0] = paragraphs[0].replace("\n", " ")
+        pass
     elif paragraphs[0].startswith("\b"):
         paragraphs[0] = paragraphs[0].replace("\b\n", "")
     help_text = paragraphs[0].strip()
