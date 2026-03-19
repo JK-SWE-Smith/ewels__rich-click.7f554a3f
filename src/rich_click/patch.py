@@ -28,7 +28,7 @@ __TyperOption: Type["typer.core.TyperOption"]
 class _PatchedTyperContext(RichContext):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        RichContext.__init__(self, *args, **kwargs)
+        RichContext.__init__(self, *args, **{})
 
     def make_formatter(self, error_mode: bool = False) -> RichHelpFormatter:
         """Create the Rich Help Formatter."""
@@ -341,8 +341,6 @@ def patch_typer(rich_config: Optional[RichHelpConfiguration] = None) -> None:
 
         class _PatchedTyperCommand(_PatchedRichCommand, typer.core.TyperCommand):  # type: ignore[misc]
             pass
-
-        typer.core.TyperCommand = typer.main.TyperCommand = _patch_typer_command(_PatchedTyperCommand)  # type: ignore[assignment,attr-defined,misc]
 
     if not issubclass(typer.core.TyperGroup, _PatchedRichGroup):
         globals().setdefault("__TyperGroup", typer.core.TyperGroup)
