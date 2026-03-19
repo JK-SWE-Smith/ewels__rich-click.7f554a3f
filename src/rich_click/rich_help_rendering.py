@@ -841,23 +841,56 @@ def _get_command_aliases_help(
     formatter: RichHelpFormatter,
     include_name: bool = False,
 ) -> Optional[Text]:
+    """
+    Build help text for command aliases.
+    Returns the aliases for a command, rendered as Rich Text.
+    If include_name is True, includes the command name with the aliases.
+
+    Args:
+    ----
+        command: Command to get aliases for.
+        ctx: RichContext object.
+        formatter: formatter object.
+        include_name: If True, include the command name with aliases.
+
+    Returns:
+    -------
+        Optional[Text]: Styled text with aliases, or None if no aliases.
+
+    """
     aliases = getattr(command, "aliases", None)
-    if aliases:
-        txt_list = []
-        comma = Text(formatter.config.delimiter_comma, style=formatter.config.style_command_help)
-        _last = len(aliases) - 1
-        for idx, alias in enumerate(aliases):
-            txt_list.append(Text(alias, style=formatter.config.style_command_aliases))
-            if idx != _last:
-                txt_list.append(comma)
-        if include_name:
-            cmd_name_txt = _get_command_name_help(command, ctx, formatter)
-            return Text("", overflow="ellipsis").join([cmd_name_txt, comma, *txt_list])
-        else:
-            return Text("").join(txt_list)
-    elif include_name:
-        return _get_command_name_help(command, ctx, formatter)
-    return None
+    if not aliases:
+        return None
+
+    # Get the command name (similar to _get_command_name_help)
+    command_name = None
+    if isinstance(ctx.command, Group):
+        if command.name not in ctx.command.commands:
+            for k, v in ctx.command.commands.items():
+                if command is v:
+                    command_name = k
+                    break
+    if command_name is None:
+        command_name = command.name or ""
+
+    # Format the aliases string
+    aliases_str = ", ".join(aliases)
+
+    if include_name:
+        # Format as "command (aliases: alias1, alias2)"
+        full_str = f"{command_name} {formatter.config.helptext_aliases_string.format(aliases_str)}"
+    else:
+        # Just the aliases
+        full_str = aliases_str
+
+    # Use the same style as helptext_aliases, or fall back to style_command
+    style = (
+        formatter.config.style_helptext_aliases
+        if formatter.config.style_helptext_aliases is not None
+        else formatter.config.style_command
+    )
+
+    return Text.from_markup(full_str, style=style)
 
 
 def get_command_rich_table_row(
