@@ -46,16 +46,9 @@ def entry_points(*, group: str) -> "metadata.EntryPoints":
 
 
 @wraps(_patch)
-def patch(*args: Any, **kwargs: Any) -> None:  # noqa: D103
-    import warnings
-
-    warnings.warn(
-        "`rich_click.cli.patch()` has moved to `rich_click.patch.patch()`."
-        " Importing `patch()` from `rich_click.cli` is deprecated; please import from `rich_click.patch` instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
+@wraps(_patch)
+def patch(*args: Any, **kwargs: Any) -> None:
+    """TODO: Implement this function"""
     return _patch(*args, **kwargs)
 
 
