@@ -90,12 +90,6 @@ class _PatchedTyperContext(RichContext):
                     command_panels.setdefault(cmd.rich_help_panel, [])
                     command_panels[cmd.rich_help_panel].append(cmd_name)
 
-            default_commands = [
-                cmd_name
-                for cmd_name in self.command.commands
-                if cmd_name not in {cmd for command_list in command_panels.values() for cmd in command_list}
-            ]
-
             if default_commands:
                 self.command.add_panel(
                     RichCommandPanel(formatter.config.commands_panel_title, commands=default_commands)
