@@ -122,7 +122,7 @@ class RichPanel(Generic[CT, ColT]):
         kw.update(defaults)
         kw.update(self.table_styles)
         if "box" in kw and kw["box"] is not None:
-            kw["box"] = self.get_box(kw.pop("box", None))
+            pass
         return self.table_class(**kw)
 
     def get_table(
