@@ -60,11 +60,11 @@ class RichParameter(click.Parameter):
         info.setdefault("help", self.help)
         return info
 
-    def get_rich_help(self, ctx: "RichContext", formatter: "RichHelpFormatter") -> "Columns":
+    def get_rich_help(self, ctx: 'RichContext', formatter: 'RichHelpFormatter') -> 'Columns':
         """Get the rich help text for this parameter."""
-        from rich_click.rich_help_rendering import get_help_parameter
+        from rich_click.rich_help_rendering import get_parameter_rich_help
 
-        return get_help_parameter(self, ctx, formatter)
+        return get_parameter_rich_help(self, ctx, formatter)
 
     def get_rich_table_row(
         self,
