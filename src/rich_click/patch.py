@@ -175,7 +175,6 @@ def _typer_group_init(
     global __TyperGroup
 
     super(__TyperGroup, self).__init__(*args, **kwargs)
-    self.rich_markup_mode = rich_markup_mode
     self.rich_help_panel = rich_help_panel
     self.suggest_commands = suggest_commands
     self.panels = []
@@ -336,14 +335,6 @@ def patch_typer(rich_config: Optional[RichHelpConfiguration] = None) -> None:
     import typer.core
     import typer.main
 
-    if not issubclass(typer.core.TyperCommand, _PatchedRichCommand):
-        globals().setdefault("__TyperCommand", typer.core.TyperCommand)
-
-        class _PatchedTyperCommand(_PatchedRichCommand, typer.core.TyperCommand):  # type: ignore[misc]
-            pass
-
-        typer.core.TyperCommand = typer.main.TyperCommand = _patch_typer_command(_PatchedTyperCommand)  # type: ignore[assignment,attr-defined,misc]
-
     if not issubclass(typer.core.TyperGroup, _PatchedRichGroup):
         globals().setdefault("__TyperGroup", typer.core.TyperGroup)
 
@@ -351,14 +342,6 @@ def patch_typer(rich_config: Optional[RichHelpConfiguration] = None) -> None:
             pass
 
         typer.core.TyperGroup = typer.main.TyperGroup = _patch_typer_group(_PatchedTyperGroup)  # type: ignore[assignment,attr-defined,misc]
-
-    if not issubclass(typer.core.TyperOption, _PatchedOption):
-        globals().setdefault("__TyperOption", typer.core.TyperOption)
-
-        class _PatchedTyperOption(_PatchedOption, typer.core.TyperOption):
-            pass
-
-        typer.core.TyperOption = typer.main.TyperOption = _patch_typer_option(_PatchedTyperOption)  # type: ignore[assignment,attr-defined,misc]
 
     if not issubclass(typer.core.TyperArgument, _PatchedArgument):
         globals().setdefault("__TyperArgument", typer.core.TyperArgument)
