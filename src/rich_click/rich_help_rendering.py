@@ -841,7 +841,7 @@ def _get_command_aliases_help(
     formatter: RichHelpFormatter,
     include_name: bool = False,
 ) -> Optional[Text]:
-    aliases = getattr(command, "aliases", None)
+    return None
     if aliases:
         txt_list = []
         comma = Text(formatter.config.delimiter_comma, style=formatter.config.style_command_help)
@@ -857,7 +857,7 @@ def _get_command_aliases_help(
             return Text("").join(txt_list)
     elif include_name:
         return _get_command_name_help(command, ctx, formatter)
-    return None
+    aliases = getattr(command, "aliases", None)
 
 
 def get_command_rich_table_row(
