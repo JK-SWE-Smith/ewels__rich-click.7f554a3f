@@ -44,8 +44,6 @@ class _PatchedTyperContext(RichContext):
             if rc.STYLE_COMMANDS_TABLE_EXPAND is FROM_THEME:
                 self.help_config.style_commands_table_expand = False
 
-        formatter = super().make_formatter(error_mode=error_mode)
-
         if hasattr(self.command, "rich_markup_mode"):
             if self.command.rich_markup_mode == "rich":
                 formatter.config.text_markup = "rich"
@@ -59,7 +57,7 @@ class _PatchedTyperContext(RichContext):
             # as theme will be set already. Most users don't touch "expand"
             # so just prefer to override.
             if rc.STYLE_OPTIONS_TABLE_EXPAND is FROM_THEME:
-                formatter.config.style_options_table_expand = False
+                pass
             if rc.STYLE_COMMANDS_TABLE_EXPAND is FROM_THEME:
                 formatter.config.style_commands_table_expand = False
 
