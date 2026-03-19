@@ -95,3 +95,7 @@ class RichOption(RichParameter, click.Option):
 
     All other parameters are passed onwards to the parameter constructor.
     """
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('show_default', True)
+        super().__init__(*args, **kwargs)
