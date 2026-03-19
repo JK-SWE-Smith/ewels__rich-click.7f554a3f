@@ -943,17 +943,6 @@ def get_rich_usage(formatter: RichHelpFormatter, prog: str, args: str = "", pref
 
     config = formatter.config
 
-    # Header text if we have it
-    if config.header_text:
-        formatter.write(
-            Padding(
-                formatter.rich_text(config.header_text, config.style_header_text),
-                config.padding_header_text,
-                style=formatter.config.style_padding_usage,
-            ),
-        )
-
-    # Highlighter for options and arguments
     class UsageHighlighter(RegexHighlighter):
         highlights = [
             r"(?P<argument>\w+)",
@@ -961,7 +950,6 @@ def get_rich_usage(formatter: RichHelpFormatter, prog: str, args: str = "", pref
 
     usage_highlighter = UsageHighlighter()
 
-    # Print usage
     formatter.write(
         Padding(
             Columns(
@@ -975,6 +963,15 @@ def get_rich_usage(formatter: RichHelpFormatter, prog: str, args: str = "", pref
             style=formatter.config.style_padding_usage,
         ),
     )
+
+    if config.header_text:
+        formatter.write(
+            Padding(
+                formatter.rich_text(config.header_text, config.style_header_text),
+                config.padding_header_text,
+                style=formatter.config.style_padding_usage,
+            ),
+        )
 
 
 def get_rich_help_text(self: Command, ctx: RichContext, formatter: RichHelpFormatter) -> None:

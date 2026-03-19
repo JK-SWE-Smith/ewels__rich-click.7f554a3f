@@ -355,7 +355,7 @@ def patch_typer(rich_config: Optional[RichHelpConfiguration] = None) -> None:
     if not issubclass(typer.core.TyperOption, _PatchedOption):
         globals().setdefault("__TyperOption", typer.core.TyperOption)
 
-        class _PatchedTyperOption(_PatchedOption, typer.core.TyperOption):
+        class _PatchedTyperOption(_PatchedOption, metaclass=PatchMeta):
             pass
 
         typer.core.TyperOption = typer.main.TyperOption = _patch_typer_option(_PatchedTyperOption)  # type: ignore[assignment,attr-defined,misc]
