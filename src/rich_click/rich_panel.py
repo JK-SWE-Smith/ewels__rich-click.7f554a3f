@@ -333,15 +333,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
         commands_list = command.list_commands(ctx)
         callback_names = {c.callback.__name__: c for c in command.commands.values() if c.callback is not None}
 
-        for cmd_name in self.commands:
-
-            if cmd_name in commands_list:
-                yield command.get_command(ctx, cmd_name)  # type: ignore[misc]
-            elif cmd_name in callback_names:
-                yield callback_names[cmd_name]
-            else:
-                continue
-
     def get_table(
         self,
         command: "RichCommand",
