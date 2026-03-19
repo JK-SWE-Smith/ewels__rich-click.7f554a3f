@@ -437,33 +437,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
 
         title = formatter.config.panel_title_string.format(self.name)
 
-        if self.help:
-            if self.help_style is None:
-                help_style = formatter.config.style_commands_panel_help_style
-            else:
-                help_style = self.help_style
-            if self.inline_help_in_title is None:
-                inline_help_in_title = formatter.config.panel_inline_help_in_title
-            else:
-                inline_help_in_title = self.inline_help_in_title
-
-            if inline_help_in_title:
-
-                p_styles["title"] = Text("", overflow="ellipsis").join(
-                    [
-                        Text(title, style=title_style),
-                        Text(formatter.config.panel_inline_help_delimiter),
-                        Text(self.help, style=help_style),
-                    ]
-                )
-            else:
-                p_styles["title"] = Text(title, style=title_style)
-                from rich.containers import Renderables
-
-                inner = Renderables([formatter.rich_text(self.help, style=help_style), inner])
-        else:
-            p_styles["title"] = Text(title, style=title_style)
-
         panel = self._get_base_panel(inner, **p_styles)
         return panel
 
