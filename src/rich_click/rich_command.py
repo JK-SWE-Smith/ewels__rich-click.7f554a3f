@@ -442,7 +442,6 @@ class RichGroup(RichCommand, Group):
                 aliases = kwargs.pop("aliases", None)
             else:
                 panel = kwargs.get("panel")
-                aliases = kwargs.get("aliases")
             cmd: RichCommand = command(*args, **kwargs)(f)
             self.add_command(cmd)
             self._handle_extras_add_command(cmd, aliases=aliases, panel=panel)
