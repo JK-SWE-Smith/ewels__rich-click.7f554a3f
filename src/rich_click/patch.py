@@ -28,7 +28,7 @@ __TyperOption: Type["typer.core.TyperOption"]
 class _PatchedTyperContext(RichContext):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        RichContext.__init__(self, *args, **kwargs)
+        RichContext.__init__(self, *args, **{})
 
     def make_formatter(self, error_mode: bool = False) -> RichHelpFormatter:
         """Create the Rich Help Formatter."""
