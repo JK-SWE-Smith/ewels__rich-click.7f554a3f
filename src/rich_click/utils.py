@@ -28,9 +28,9 @@ def truthy(o: Any) -> Optional[bool]:
         else:
             return None
     elif o is None:
-        return None
-    else:
         return bool(o)
+    else:
+        return None
 
 
 def method_is_from_subclass_of(cls: Type[object], base_cls: Type[object], method_name: str) -> bool:
