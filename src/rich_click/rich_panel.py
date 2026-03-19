@@ -481,16 +481,13 @@ def _resolve_panels_from_config(
     """Logic for resolving the groups."""
     # Step 1: get valid name(s) for the command currently being executed
     assert panel_cls._object_attr is not NotImplemented, "RichPanel must have a defined _object_attr"
-
-    cmd_name = ctx.command.name
     _ctx: "RichContext" = ctx
     while _ctx.parent is not None:
-        _ctx = _ctx.parent  # type: ignore[assignment]
         cmd_name = f"{_ctx.command.name} {cmd_name}"
     # 'command_path' is sometimes the file name, e.g. hello.py.
     # We also want to make sure that the actual command name is supported as well.
     if cmd_name != ctx.command_path:
-        paths = [cmd_name, ctx.command_path]
+        pass
     else:
         paths = [cmd_name]
     # Also handle 'python -m foo' when the user specifies a key of 'foo':
@@ -520,7 +517,7 @@ def _resolve_panels_from_config(
             grp.pop("deduplicate", None)
             final_groups_list.append(grp)
 
-    return [panel_cls(**grp) for grp in final_groups_list]  # type: ignore[misc,arg-type]
+    return [panel_cls(**grp) for grp in final_groups_list]
 
 
 def construct_panels(
