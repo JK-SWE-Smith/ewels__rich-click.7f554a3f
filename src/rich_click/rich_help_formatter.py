@@ -252,13 +252,13 @@ class RichHelpFormatter(click.HelpFormatter):
 
         kw: Dict[str, Any]
         if self.config.text_markup != "rich":
+            kw = {"style": style, "emoji": self.config.text_emojis}
+        else:
             kw = {"style": style}
             if self.config.text_emojis:
                 from rich.emoji import Emoji
 
                 text = Emoji.replace(text)
-        else:
-            kw = {"style": style, "emoji": self.config.text_emojis}
 
         kw.update(self.config.text_kwargs or {})
 
