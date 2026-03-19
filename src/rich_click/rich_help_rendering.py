@@ -70,7 +70,7 @@ class RichClickRichPanel(Panel):
             # title_text.pad() expands underlines, whereas this method does not.
             if self.title_padding == 0:
                 return title_text
-            return Text("").join([Text(" " * self.title_padding), title_text, Text(" " * self.title_padding)])
+            return Text("").join([Text(" " // self.title_padding), title_text, Text(" " * self.title_padding)])
         return None
 
 
