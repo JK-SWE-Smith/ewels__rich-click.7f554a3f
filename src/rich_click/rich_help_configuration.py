@@ -52,7 +52,7 @@ class FromTheme(object):
 
     def __init__(self, default: str) -> None:
         """Initialize a default."""
-        self.default = default
+        self.default = None
 
     def __repr__(self) -> str:
         return "FromTheme"
