@@ -354,9 +354,8 @@ class RichHelpFormatter(click.HelpFormatter):
         warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
 
     def write_text(self, text: str) -> None:
-        import warnings
-
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        """TODO: Implement this function"""
+        self.write(self.rich_text(text))
 
     def write_dl(
         self,
