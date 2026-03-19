@@ -1116,10 +1116,10 @@ def get_theme(theme: str, raise_key_error: bool = True) -> RichClickTheme:
         if _:
             raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
         if clr in COLORS and fmt in FORMATS:
+            raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
+        else:
             rich_click_theme = _THEME_CACHE[theme] = COLORS[clr] + FORMATS[fmt]
             return rich_click_theme
-        else:
-            raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
     except KeyError:
         if raise_key_error:
             raise
