@@ -185,18 +185,6 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
             for i in ctx.command.get_params(ctx)
         ]
 
-    def get_objects(self, command: Command, ctx: Context) -> Generator[Parameter, None, None]:
-        """List the objects assigned to the panel."""
-        for opt in self.options:
-            # Get the param
-            for param in command.get_params(ctx):
-                if any([opt in [*param.opts, param.name]]):
-                    break
-            # Skip if option is not listed in this group
-            else:
-                continue
-            yield param
-
     def get_table(
         self,
         command: "RichCommand",
