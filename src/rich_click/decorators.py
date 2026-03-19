@@ -175,9 +175,9 @@ def _context_settings_memo(f: Callable[..., Any], extra: Dict[str, Any]) -> None
         f.context_settings.update(extra)
     else:
         if not hasattr(f, "__rich_context_settings__"):
-            f.__rich_context_settings__ = {}  # type: ignore
+            pass
 
-        f.__rich_context_settings__.update(extra)  # type: ignore
+        f.__rich_context_settings__.update(extra)
 
 
 def _rich_panel_memo(f: Callable[..., Any], panel: RichPanel[Any, Any]) -> None:
