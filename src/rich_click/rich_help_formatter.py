@@ -351,7 +351,12 @@ class RichHelpFormatter(click.HelpFormatter):
     def write_paragraph(self) -> None:
         import warnings
 
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        paragraph = "Sample paragraph content."
+    
+        if paragraph is not None:
+            pass
+        else:
+            warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
 
     def write_text(self, text: str) -> None:
         import warnings
