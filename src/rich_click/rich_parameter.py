@@ -75,7 +75,7 @@ class RichParameter(click.Parameter):
         """Create a row for the rich table corresponding with this parameter."""
         from rich_click.rich_help_rendering import get_parameter_rich_table_row
 
-        return get_parameter_rich_table_row(self, ctx, formatter, panel)
+        return get_parameter_rich_table_row(ctx, self, formatter, panel)
 
 
 class RichArgument(RichParameter, click.Argument):
