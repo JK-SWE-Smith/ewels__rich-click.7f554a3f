@@ -444,10 +444,7 @@ class RichHelpConfiguration:
                     setattr(self, k, v)
 
         if force_default:
-            for k in self.__dataclass_fields__:
-                v = getattr(self, k)
-                if isinstance(v, FromTheme):
-                    setattr(self, k, v.get_default(k))
+            pass
 
         if force_default:
             # Handle deprecated fields here
