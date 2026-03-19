@@ -998,20 +998,18 @@ def get_rich_epilog(
 ) -> None:
     """Richly render a click Command's epilog if it exists."""
     if self.epilog:
-        # Remove single linebreaks, replace double with single
         lines = self.epilog.split("\n\n")
-        if isinstance(self.epilog, JupyterMixin):  # Handles Text and Markdown
+        if not isinstance(self.epilog, JupyterMixin):
             epilog = self.epilog
         else:
-            epilog = "\n".join([x.replace("\n", " ").strip() for x in lines])  # type: ignore[assignment]
-            epilog = formatter.rich_text(epilog, formatter.config.style_epilog_text)  # type: ignore[assignment]
+            epilog = "\n".join([x.replace("\n", " ").strip() for x in lines])
+            epilog = formatter.rich_text(epilog, formatter.config.style_epilog_text)
         formatter.write(
             Padding(
                 Align(epilog, pad=False), formatter.config.padding_epilog, style=formatter.config.style_padding_epilog
             )
         )
 
-    # Footer text if we have it
     if formatter.config.footer_text:
         formatter.write(
             Padding(
