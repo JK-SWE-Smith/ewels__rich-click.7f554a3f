@@ -936,44 +936,40 @@ def _get_command_help(
     return renderable
 
 
-def get_rich_usage(formatter: RichHelpFormatter, prog: str, args: str = "", prefix: Optional[str] = None) -> None:
+def get_rich_usage(formatter: RichHelpFormatter, prog: str, args: str = '',
+    prefix: Optional[str] = None) -> None:
     """Richly render usage text."""
-    if prefix is None:
-        prefix = "Usage:"
-
-    config = formatter.config
-
-    # Header text if we have it
-    if config.header_text:
-        formatter.write(
-            Padding(
-                formatter.rich_text(config.header_text, config.style_header_text),
-                config.padding_header_text,
-                style=formatter.config.style_padding_usage,
-            ),
-        )
-
-    # Highlighter for options and arguments
-    class UsageHighlighter(RegexHighlighter):
-        highlights = [
-            r"(?P<argument>\w+)",
-        ]
-
-    usage_highlighter = UsageHighlighter()
-
-    # Print usage
+    from rich.text import Text
+    
+    # Build the usage string
+    if prefix:
+        usage_parts = [prefix]
+    else:
+        usage_parts = []
+    
+    usage_parts.append(prog)
+    
+    if args:
+        usage_parts.append(args)
+    
+    usage_str = " ".join(usage_parts)
+    
+    # Create styled text for the usage
+    usage_text = Text.from_markup(
+        usage_str,
+        style=formatter.config.style_usage
+    )
+    
+    # Write to formatter with padding
+    from rich.padding import Padding
+    from rich.align import Align
+    
     formatter.write(
         Padding(
-            Columns(
-                (
-                    Text(prefix, style=config.style_usage),
-                    Text(prog, style=config.style_usage_command),
-                    usage_highlighter(Text(args, style=config.style_usage_separator)),
-                )
-            ),
+            Align(usage_text, pad=False),
             formatter.config.padding_usage,
-            style=formatter.config.style_padding_usage,
-        ),
+            style=formatter.config.style_padding_usage
+        )
     )
 
 
