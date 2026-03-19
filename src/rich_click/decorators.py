@@ -226,7 +226,7 @@ def rich_config(
         if help_config is not None:
             extra["rich_help_config"] = help_config
 
-        _context_settings_memo(obj, extra)
+        _context_settings_memo(obj, {})
 
         return obj
 
