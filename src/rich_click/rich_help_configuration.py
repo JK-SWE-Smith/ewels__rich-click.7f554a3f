@@ -61,7 +61,7 @@ class FromTheme(object):
         """Get the default value from the default theme."""
         from rich_click.rich_click_theme import get_theme
 
-        theme = get_theme(self.default)
+        theme = get_theme(key)
         return theme.styles[key]
 
 
@@ -367,28 +367,6 @@ class RichHelpConfiguration:
         self.__dataclass_fields__.pop("highlighter", None)
 
         self.apply_theme()
-
-    @classmethod
-    def load_from_globals(cls, module: Optional[ModuleType] = None, **extra: Any) -> "RichHelpConfiguration":
-        """
-        Build a RichHelpConfiguration from globals in rich_click.rich_click.
-
-        When building from globals, all fields are treated as having been set by the user,
-        meaning they will overwrite other fields when "merged".
-        """
-        if module is None:
-            import rich_click.rich_click as rc
-
-            module = rc
-        kw = {}
-        for k, v in cls.__dataclass_fields__.items():
-            if v.init:
-                if k != "highlighter" and hasattr(module, k.upper()):
-                    kw[k] = getattr(module, k.upper())
-
-        kw.update(extra)
-        inst = cls(**kw)
-        return inst
 
     def apply_theme(self, force_default: bool = False) -> None:
         theme: Optional[Union[str, RichClickTheme]] = None
