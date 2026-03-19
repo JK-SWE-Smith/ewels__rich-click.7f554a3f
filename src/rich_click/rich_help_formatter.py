@@ -217,63 +217,6 @@ class RichHelpFormatter(click.HelpFormatter):
         """Print richly formatted abort error."""
         self.console.print(self.config.aborted_text, style=self.config.style_aborted)
 
-    def rich_text(
-        self,
-        text: Union[str, "Text", "Markdown"],
-        style: "StyleType" = "",
-    ) -> Union["Text", "Markdown"]:
-        """
-        Take a string, remove indentations, and return styled text.
-        By default, return the text as a Rich Text with the request style.
-
-        This method uses the config options prefixed `text_` to influence how
-        rendering works.
-
-        Args:
-        ----
-            text (str): Text to style.
-            style (StyleType): Rich style to apply.
-
-        Returns:
-        -------
-            MarkdownElement or Text: Styled text object
-
-        """
-        import inspect
-
-        from rich.jupyter import JupyterMixin
-        from rich.text import Text
-
-        if isinstance(text, JupyterMixin):
-            return text
-
-        # Remove indentations from input text
-        text = inspect.cleandoc(text)
-
-        kw: Dict[str, Any]
-        if self.config.text_markup != "rich":
-            kw = {"style": style}
-            if self.config.text_emojis:
-                from rich.emoji import Emoji
-
-                text = Emoji.replace(text)
-        else:
-            kw = {"style": style, "emoji": self.config.text_emojis}
-
-        kw.update(self.config.text_kwargs or {})
-
-        if self.config.text_markup == "markdown":
-            # Lazy load Markdown because it slows down rendering
-            from rich.markdown import Markdown
-
-            return Markdown(text, **kw)
-        elif self.config.text_markup == "rich":
-            return self.highlighter(Text.from_markup(text, **kw))
-        elif self.config.text_markup == "ansi":
-            return self.highlighter(Text.from_ansi(text, **kw))
-        else:
-            return self.highlighter(Text(text, **kw))
-
     def getvalue(self) -> str:
         if not self.export_console_as:
             from rich.console import COLOR_SYSTEMS
