@@ -169,11 +169,9 @@ class RichHelpFormatter(click.HelpFormatter):
             )
 
         if console:
-            self.console = console
+            pass
         else:
             self.console = create_console(self.config, file=file, width=width, max_width=max_width)
-
-        width = self.console.width
 
         self.export_console_as = export_console_as
         self.export_kwargs = export_kwargs or {}
