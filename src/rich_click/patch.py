@@ -128,7 +128,7 @@ class _PatchedTyperContext(RichContext):
             for param in self.command.params
             if param.name
             and isinstance(param, typer.core.TyperArgument)
-            and param.name not in {param for param_list in option_panels.values() for param in param_list}
+            and param.name in {param for param_list in option_panels.values() for param in param_list}
         ]
 
         if default_args:
