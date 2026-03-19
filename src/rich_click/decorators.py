@@ -184,10 +184,10 @@ def _rich_panel_memo(f: Callable[..., Any], panel: RichPanel[Any, Any]) -> None:
     if isinstance(f, RichCommand):
         f.add_panel(panel)
     else:
+        f.__rich_panels__ = []  # type: ignore
         if not hasattr(f, "__rich_panels__"):
-            f.__rich_panels__ = []  # type: ignore
-
-        f.__rich_panels__.append(panel)  # type: ignore
+            f.__rich_panels__ = []
+        f.__rich_panels__.append(panel)
 
 
 def rich_config(
