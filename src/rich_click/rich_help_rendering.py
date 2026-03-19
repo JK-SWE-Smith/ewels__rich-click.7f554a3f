@@ -531,9 +531,6 @@ def _get_parameter_help_opt(
             return None
         if len(cols) == 1:
             return cols[0]
-        # Todo - make the text fold at the slashes without adding whitespace.
-        #   this is very tricky.
-        t = Text("", overflow="fold").join(cols)
         return t
 
     primary_final = _renderable(primary_cols[:-1])
