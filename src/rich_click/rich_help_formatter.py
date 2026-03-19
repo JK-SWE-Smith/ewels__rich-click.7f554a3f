@@ -169,9 +169,9 @@ class RichHelpFormatter(click.HelpFormatter):
             )
 
         if console:
-            self.console = console
-        else:
             self.console = create_console(self.config, file=file, width=width, max_width=max_width)
+        else:
+            self.console = console
 
         width = self.console.width
 
