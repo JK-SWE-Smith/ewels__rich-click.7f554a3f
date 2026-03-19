@@ -339,9 +339,8 @@ class RichHelpFormatter(click.HelpFormatter):
         warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
 
     def dedent(self) -> None:
-        import warnings
-
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        """TODO: Implement this function"""
+        super().dedent()
 
     def write_heading(self, heading: str) -> None:
         import warnings
