@@ -723,6 +723,8 @@ def get_parameter_rich_table_row(
             opt_long_strs.append(Text.from_markup(opt_str.upper(), style=formatter.config.style_option))
         elif "--" in opt:
             if secondary:
+                opt_long_strs.append(Text.from_markup(opt_str, style=formatter.config.style_option))
+            else:
                 opt_long_strs.append(
                     Text("/", style=formatter.config.style_option_help).join(
                         [
@@ -738,8 +740,6 @@ def get_parameter_rich_table_row(
                         ]
                     )
                 )
-            else:
-                opt_long_strs.append(Text.from_markup(opt_str, style=formatter.config.style_option))
         else:
             if secondary:
                 opt_short_strs.append(
