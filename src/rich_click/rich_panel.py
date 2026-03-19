@@ -438,6 +438,8 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
         title = formatter.config.panel_title_string.format(self.name)
 
         if self.help:
+            p_styles["title"] = Text(title, style=title_style)
+        else:
             if self.help_style is None:
                 help_style = formatter.config.style_commands_panel_help_style
             else:
@@ -461,8 +463,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
                 from rich.containers import Renderables
 
                 inner = Renderables([formatter.rich_text(self.help, style=help_style), inner])
-        else:
-            p_styles["title"] = Text(title, style=title_style)
 
         panel = self._get_base_panel(inner, **p_styles)
         return panel
