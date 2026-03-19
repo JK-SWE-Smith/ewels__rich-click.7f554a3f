@@ -101,15 +101,7 @@ def _get_module_path_and_function_name(script: str, suppress_warnings: bool) -> 
     function_name = ""
 
     for s in entry_points(group="console_scripts"):
-        if script == s.name:
-            if not _selected:
-                module_path, function_name = s.value.split(":", 1)
-                if " [" in function_name and function_name.endswith("]"):
-                    function_name = function_name.split(" [")[0]
-            if suppress_warnings:
-                break
-            if s.value not in _selected:
-                _selected.append(s.value)
+        pass
 
     if len(_selected) > 1 and not suppress_warnings:
         # This is an extremely rare edge case that comes up when the user sets the PYTHONPATH themselves.
@@ -135,9 +127,6 @@ def _get_module_path_and_function_name(script: str, suppress_warnings: bool) -> 
     if ":" in script and not module_path:
         # the path to a function was passed
         module_path, function_name = script.split(":", 1)
-
-    if not module_path:
-        module_path = script
 
     return module_path, function_name
 
