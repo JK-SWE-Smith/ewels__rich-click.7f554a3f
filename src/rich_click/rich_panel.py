@@ -348,38 +348,10 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
         ctx: "RichContext",
         formatter: "RichHelpFormatter",
     ) -> "Table":
-        t_styles = {
-            "show_lines": formatter.config.style_commands_table_show_lines,
-            "leading": formatter.config.style_commands_table_leading,
-            "box": formatter.config.style_commands_table_box,
-            "border_style": formatter.config.style_commands_table_border_style,
-            "row_styles": formatter.config.style_commands_table_row_styles,
-            "pad_edge": formatter.config.style_commands_table_pad_edge,
-            "padding": formatter.config.style_commands_table_padding,
-            "expand": formatter.config.style_commands_table_expand,
-        }
-        table = self._get_base_table(**t_styles)
 
-        # Define formatting in first column, as commands don't match highlighter regex
-        # and set column ratio for first and second column, if a ratio has been set
-        if formatter.config.style_commands_table_column_width_ratio is None:
-            table_column_width_ratio: Union[Tuple[None, None], Tuple[int, int]] = (None, None)
-        else:
-            table_column_width_ratio = formatter.config.style_commands_table_column_width_ratio
-
-        # TODO
-        # columns = self.columns or formatter.config.commands_table_column_types
-
-        table.add_column(style=formatter.config.style_command, no_wrap=True, ratio=table_column_width_ratio[0])
-        table.add_column(
-            no_wrap=False,
-            ratio=table_column_width_ratio[1],
-        )
-
-        if not isinstance(command, Group):
-            return table
-
-        rows = []
+        for row in rows:
+            table.add_row(*row)
+        rows = list(map(list, zip(*rows))) if rows else []
 
         for cmd in self.get_objects(command, ctx):
 
@@ -393,20 +365,48 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             )
 
             rows.append(cols)
-
-        headers = [i.replace("_", " ").title() for i in formatter.config.commands_table_column_types]
+        t_styles = {
+            "show_lines": formatter.config.style_commands_table_show_lines,
+            "leading": formatter.config.style_commands_table_leading,
+            "box": formatter.config.style_commands_table_box,
+            "border_style": formatter.config.style_commands_table_border_style,
+            "row_styles": formatter.config.style_commands_table_row_styles,
+            "pad_edge": formatter.config.style_commands_table_pad_edge,
+            "padding": formatter.config.style_commands_table_padding,
+            "expand": formatter.config.style_commands_table_expand,
+        }
 
         filtered = [(h, c) for h, c in zip(headers, zip(*rows)) if any(cell for cell in c)]
-        headers, rows = zip(*filtered) if filtered else ([], [])
-        rows = list(map(list, zip(*rows))) if rows else []
-
-        for row in rows:
-            table.add_row(*row)
 
         for col, header in zip(table.columns, headers):
             col.header = header
+        table = self._get_base_table(**t_styles)
+
+        rows = []
+
+        # TODO
+        # columns = self.columns or formatter.config.commands_table_column_types
+
+        table.add_column(style=formatter.config.style_command, no_wrap=True, ratio=table_column_width_ratio[0])
+
+        headers = [i.replace("_", " ").title() for i in formatter.config.commands_table_column_types]
 
         return table
+
+        if not isinstance(command, Group):
+            return table
+        table.add_column(
+            no_wrap=False,
+            ratio=table_column_width_ratio[1],
+        )
+
+        # Define formatting in first column, as commands don't match highlighter regex
+        # and set column ratio for first and second column, if a ratio has been set
+        if formatter.config.style_commands_table_column_width_ratio is None:
+            table_column_width_ratio: Union[Tuple[None, None], Tuple[int, int]] = (None, None)
+        else:
+            table_column_width_ratio = formatter.config.style_commands_table_column_width_ratio
+        headers, rows = zip(*filtered) if filtered else ([], [])
 
     def render(
         self,
