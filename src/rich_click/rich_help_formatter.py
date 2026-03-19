@@ -336,7 +336,7 @@ class RichHelpFormatter(click.HelpFormatter):
     def indent(self) -> None:
         import warnings
 
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        warnings.warn("Not implemented.", UserWarning, stacklevel=1)
 
     def dedent(self) -> None:
         import warnings
