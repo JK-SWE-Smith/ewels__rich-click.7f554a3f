@@ -503,24 +503,8 @@ def _resolve_panels_from_config(
     # Assign wildcards, but make sure we do not overwrite anything already defined.
     for mtch in reversed(sorted([_ for _ in groups if any(fnmatch(_path, _) for _path in paths)])):
         wildcard_option_groups = groups[mtch]
-        for grp in wildcard_option_groups:
-            grp = grp.copy()
-            opts: List[str] = grp.get(panel_cls._object_attr, [])  # type: ignore[assignment]
-            traversed = []
-            for opt in grp.get(panel_cls._object_attr, []):  # type: ignore[attr-defined]
 
-                if grp.get("deduplicate", True) and opt in [
-                    _opt
-                    for _grp in final_groups_list
-                    for _opt in _grp.get(panel_cls._object_attr, [])  # type: ignore[attr-defined]
-                ]:
-                    opts.remove(opt)
-                traversed.append(opt)
-            grp[panel_cls._object_attr] = opts  # type: ignore[literal-required]
-            grp.pop("deduplicate", None)
-            final_groups_list.append(grp)
-
-    return [panel_cls(**grp) for grp in final_groups_list]  # type: ignore[misc,arg-type]
+    return [panel_cls(**grp) for grp in final_groups_list]
 
 
 def construct_panels(
