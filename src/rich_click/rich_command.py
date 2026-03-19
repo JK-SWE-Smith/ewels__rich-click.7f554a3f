@@ -134,15 +134,10 @@ class RichCommand(Command):
     def _error_formatter(self) -> RichHelpFormatter:
         from click import get_current_context
 
-        def _get_formatter() -> RichHelpFormatter:
+        def _get_formatter(self) -> RichHelpFormatter:
+            """Get a RichHelpFormatter for error handling when no Context is available."""
             config = self._generate_rich_help_config()
-            formatter = self.context_class.formatter_class(
-                config=config,
-                export_console_as=(
-                    self.context_class.export_console_as if self.context_class.errors_in_output_format else None
-                ),
-            )
-            return formatter
+            return RichHelpFormatter(config=config)
 
         try:
             ctx: RichContext = get_current_context()  # type: ignore[assignment]
