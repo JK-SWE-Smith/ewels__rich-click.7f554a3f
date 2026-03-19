@@ -89,17 +89,6 @@ class RichContext(click.Context):
         else:
             self.help_config = rich_help_config
 
-    def make_formatter(self, error_mode: bool = False) -> RichHelpFormatter:
-        """Create the Rich Help Formatter."""
-        formatter = self.formatter_class(
-            width=self.terminal_width,
-            max_width=self.max_content_width,
-            config=self.help_config,
-            console=self.console,
-            export_console_as=(self.export_console_as if not error_mode or self.errors_in_output_format else None),
-        )
-        return formatter
-
     if TYPE_CHECKING:  # pragma: no cover
 
         def __enter__(self) -> "RichContext":
