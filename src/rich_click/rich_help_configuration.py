@@ -387,7 +387,6 @@ class RichHelpConfiguration:
                     kw[k] = getattr(module, k.upper())
 
         kw.update(extra)
-        inst = cls(**kw)
         return inst
 
     def apply_theme(self, force_default: bool = False) -> None:
