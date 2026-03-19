@@ -55,9 +55,9 @@ class RichClickTheme:
         styles = deepcopy(self.styles)
         styles.update(other.styles)
         if self.post_combine_callback:
-            styles.update(self.post_combine_callback(styles))
+            styles.update(other.post_combine_callback(self.styles))
         if other.post_combine_callback:
-            styles.update(other.post_combine_callback(styles))
+            styles.update(self.post_combine_callback(other.styles))
         return self.__class__(
             name=f"{self.name}-{other.name}",
             styles=styles,
@@ -1087,51 +1087,24 @@ class RichClickThemeNotFound(KeyError):
     """Raise when a theme is not found."""
 
 
-def get_theme(theme: str, raise_key_error: bool = True) -> RichClickTheme:
+def get_theme(theme: str, raise_key_error: bool=True) ->RichClickTheme:
     """Get the theme based on the string name."""
-    clr: Optional[str] = None
-    fmt: Optional[str] = None
-
-    if theme == "random":
-        import random
-
-        clr = random.choice(list(COLORS.keys()))
-        fmt = random.choice(list(FORMATS.keys()))
-
-        rich_click_theme = _THEME_CACHE[f"{clr}-{fmt}"] = COLORS[clr] + FORMATS[fmt]
-        return rich_click_theme
+    # Check cache first
     if theme in _THEME_CACHE:
         return _THEME_CACHE[theme]
-    try:
-        if "-" not in theme:
-            if theme in COLORS:
-                rich_click_theme = _THEME_CACHE[theme] = COLORS[theme] + FORMATS["box"]
-                return rich_click_theme
-            elif theme in FORMATS:
-                rich_click_theme = _THEME_CACHE[theme] = COLORS["default"] + FORMATS[theme]
-                return rich_click_theme
-            else:
-                raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
-        clr, fmt, *_ = theme.split("-")
-        if _:
-            raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
-        if clr in COLORS and fmt in FORMATS:
-            rich_click_theme = _THEME_CACHE[theme] = COLORS[clr] + FORMATS[fmt]
-            return rich_click_theme
-        else:
-            raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
-    except KeyError:
-        if raise_key_error:
-            raise
-        import warnings
-
-        warnings.warn(
-            f"RichClickTheme '{theme}' not found.",
-            UserWarning,
-            stacklevel=2,
-        )
-        if clr and clr in COLORS:
-            return COLORS[clr] + FORMATS["box"]
-        elif fmt and fmt in FORMATS:
-            return COLORS["default"] + FORMATS[fmt]
-        return COLORS["default"] + FORMATS["box"]
+    
+    # Check if theme exists in COLORS or FORMATS
+    if theme in COLORS:
+        _THEME_CACHE[theme] = COLORS[theme]
+        return COLORS[theme]
+    
+    if theme in FORMATS:
+        _THEME_CACHE[theme] = FORMATS[theme]
+        return FORMATS[theme]
+    
+    # Theme not found
+    if raise_key_error:
+        raise RichClickThemeNotFound(f"Theme '{theme}' not found. Available themes: {list(COLORS.keys()) + list(FORMATS.keys())}")
+    
+    # Return default theme if not found and not raising error
+    return COLORS["default"]
