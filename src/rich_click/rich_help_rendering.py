@@ -382,23 +382,23 @@ def _get_parameter_help_metavar_col(
         assert isinstance(param, Option)
 
     # Do it ourselves if this is a positional argument
-    if isinstance(param, Argument) and re.match(rf"\[?{param.name.upper()}]?", metavar_str):
+    if re.match(rf"\[?{param.name.upper()}]?", metavar_str) and isinstance(param, Argument):
         metavar_str = param.type.name.upper()
 
     # Attach metavar if param is a positional argument, or if it is a non-boolean and non flag option
-    if isinstance(param, Argument) or (metavar_str != "BOOLEAN" and not getattr(param, "is_flag", None)):
+    if (metavar_str != "BOOLEAN" and not getattr(param, "is_flag", None)) or isinstance(param, Argument):
         metavar.append(metavar_str)
 
     # Range - from
     # https://github.com/pallets/click/blob/c63c70dabd3f86ca68678b4f00951f78f52d0270/src/click/core.py#L2698-L2706  # noqa: E501
     try:
         # skip count with default range type
-        if isinstance(param.type, click.types._NumberRangeBase) and not (
+        if not (
             param.count and param.type.min == 0 and param.type.max is None
-        ):
+        ) and isinstance(param.type, click.types._NumberRangeBase):
             range_str = param.type._describe_range()
             if show_range and range_str:
-                metavar.append(" " + formatter.config.range_string.format(range_str))
+                metavar.append(formatter.config.range_string.format(range_str) + " ")
     except AttributeError:
         # click.types._NumberRangeBase is only in Click 8x onwards
         pass
