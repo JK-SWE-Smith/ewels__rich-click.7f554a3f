@@ -136,12 +136,6 @@ class RichCommand(Command):
 
         def _get_formatter() -> RichHelpFormatter:
             config = self._generate_rich_help_config()
-            formatter = self.context_class.formatter_class(
-                config=config,
-                export_console_as=(
-                    self.context_class.export_console_as if self.context_class.errors_in_output_format else None
-                ),
-            )
             return formatter
 
         try:
