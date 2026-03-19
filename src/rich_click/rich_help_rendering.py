@@ -915,11 +915,6 @@ def _get_command_help(
     deprecated = command.deprecated
 
     paragraphs = inspect.cleandoc(help_text).split("\n\n")
-    # Remove single linebreaks
-    if not formatter.config.text_markup == "markdown" and not paragraphs[0].startswith("\b"):
-        paragraphs[0] = paragraphs[0].replace("\n", " ")
-    elif paragraphs[0].startswith("\b"):
-        paragraphs[0] = paragraphs[0].replace("\b\n", "")
     help_text = paragraphs[0].strip()
     renderable: Union[Text, "Markdown", Columns]
     renderable = formatter.rich_text(help_text, formatter.config.style_command_help)
