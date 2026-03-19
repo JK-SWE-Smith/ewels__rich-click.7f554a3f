@@ -16,16 +16,11 @@ ThemeType = Literal["color", "format", "combined"]
 class RichClickTheme:
     """Rich theme. This sets defaults styling for the CLI."""
 
-    def __init__(
-        self,
-        name: str,
-        *,
-        description: Optional[str] = None,
-        hidden: bool = False,
-        styles: Optional[Dict[str, Any]] = None,
-        primary_colors: Optional[List["StyleType"]] = None,
-        post_combine_callback: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
-    ) -> None:
+    def __init__(self, name: str, *, description: Optional[str]=None,
+        hidden: bool=False, styles: Optional[Dict[str, Any]]=None,
+        primary_colors: Optional[List['StyleType']]=None,
+        post_combine_callback: Optional[Callable[[Dict[str, Any]], Dict[str,
+        Any]]]=None) ->None:
         """
         Create RichTheme instance.
 
@@ -44,31 +39,36 @@ class RichClickTheme:
         self.name = name
         self.description = description
         self.hidden = hidden
-        self.styles = styles or {}
-        self.primary_colors = primary_colors or []
+        self.styles = deepcopy(styles) if styles else {}
+        self.primary_colors = primary_colors
         self.post_combine_callback = post_combine_callback
 
-    def __repr__(self) -> str:
-        return f"<{self.__class__.__name__} {self.name}>"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"RichClickTheme(name={self.name!r})"
 
-    def combine(self, other: "RichClickTheme") -> "RichClickTheme":
-        styles = deepcopy(self.styles)
-        styles.update(other.styles)
-        if self.post_combine_callback:
-            styles.update(self.post_combine_callback(styles))
-        if other.post_combine_callback:
-            styles.update(other.post_combine_callback(styles))
-        return self.__class__(
-            name=f"{self.name}-{other.name}",
-            styles=styles,
+    def combine(self, other: 'RichClickTheme') ->'RichClickTheme':
+        """TODO: Implement this function"""
+        # Combine styles: other takes precedence over self
+        combined_styles = {**self.styles, **other.styles}
+        
+        # Apply post_combine_callback from other if provided
+        if other.post_combine_callback is not None:
+            combined_styles = other.post_combine_callback(combined_styles)
+        
+        # Create new combined theme
+        return RichClickTheme(
+            name=f"{self.name}+{other.name}",
+            styles=combined_styles,
+            post_combine_callback=other.post_combine_callback,
         )
 
-    def __add__(self, other: "RichClickTheme") -> "RichClickTheme":
+    def __add__(self, other: 'RichClickTheme') ->'RichClickTheme':
+        """TODO: Implement this function"""
         return self.combine(other)
 
-    def __radd__(self, other: "RichClickTheme") -> "RichClickTheme":
-        if other == 0:  # type: ignore[comparison-overlap]
-            return self
+    def __radd__(self, other: 'RichClickTheme') ->'RichClickTheme':
+        """TODO: Implement this function"""
         return other.combine(self)
 
 
@@ -77,11 +77,11 @@ def _spaced_delimiters_callback(d: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _not_dim_title_callback(d: Dict[str, Any]) -> Dict[str, Any]:
-    updates = {}
     for k in ["style_options_panel_title_style", "style_commands_panel_title_style"]:
         v: Optional[str] = d.get(k)
         if k in d and v is not None and "dim" not in v.split(" "):
             updates[k] = f"{v} not dim".strip()
+    updates = {}
     return updates
 
 
