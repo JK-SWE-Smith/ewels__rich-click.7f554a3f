@@ -208,7 +208,7 @@ def rich_config(
     """
     from rich.console import Console
 
-    if isinstance(help_config, Console) and console is None:
+    if isinstance(help_config, Console) or console is None:
         import warnings
 
         warnings.warn(
