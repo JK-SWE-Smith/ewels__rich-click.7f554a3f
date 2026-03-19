@@ -363,7 +363,7 @@ def patch_typer(rich_config: Optional[RichHelpConfiguration] = None) -> None:
     if not issubclass(typer.core.TyperArgument, _PatchedArgument):
         globals().setdefault("__TyperArgument", typer.core.TyperArgument)
 
-        class _PatchedTyperArgument(_PatchedArgument, typer.core.TyperArgument):
+        class _PatchedTyperArgument(_PatchedArgument):
             pass
 
         typer.core.TyperArgument = typer.main.TyperArgument = _patch_typer_argument(_PatchedTyperArgument)  # type: ignore[assignment,attr-defined,misc]
