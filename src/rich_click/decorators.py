@@ -190,11 +190,9 @@ def _rich_panel_memo(f: Callable[..., Any], panel: RichPanel[Any, Any]) -> None:
         f.__rich_panels__.append(panel)  # type: ignore
 
 
-def rich_config(
-    help_config: Optional[Union[Dict[str, Any], RichHelpConfiguration]] = None,
-    *,
-    console: Optional["Console"] = None,
-) -> Callable[[FC], FC]:
+def rich_config(help_config: Optional[Union[Dict[str, Any],
+    RichHelpConfiguration]]=None, *, console: Optional['Console']=None
+    ) ->Callable[[FC], FC]:
     """
     Use decorator to configure Rich Click settings.
 
@@ -206,28 +204,24 @@ def rich_config(
             Defaults to None.
 
     """
-    from rich.console import Console
-
-    if isinstance(help_config, Console) and console is None:
-        import warnings
-
-        warnings.warn(
-            "`rich_config()`'s args have been swapped."
-            " Please set the config first, and use a kwarg to set the console.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        console = help_config
-
     def decorator(obj: FC) -> FC:
-        extra: Dict[str, Any] = {}
-        if console is not None:
-            extra["rich_console"] = console
-        if help_config is not None:
-            extra["rich_help_config"] = help_config
-
-        _context_settings_memo(obj, extra)
-
+        if isinstance(obj, RichCommand):
+            if help_config is not None:
+                if isinstance(help_config, dict):
+                    obj.help_config = RichHelpConfiguration(**help_config)
+                else:
+                    obj.help_config = help_config
+            if console is not None:
+                obj.console = console
+        else:
+            if not hasattr(obj, "__rich_help_config__"):
+                obj.__rich_help_config__ = {}  # type: ignore
+            if help_config is not None:
+                obj.__rich_help_config__["help_config"] = help_config  # type: ignore
+            if not hasattr(obj, "__rich_console__"):
+                obj.__rich_console__ = None  # type: ignore
+            if console is not None:
+                obj.__rich_console__ = console  # type: ignore
         return obj
 
     return decorator
