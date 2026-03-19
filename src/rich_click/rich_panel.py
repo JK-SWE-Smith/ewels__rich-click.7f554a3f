@@ -109,21 +109,12 @@ class RichPanel(Generic[CT, ColT]):
         raise NotImplementedError()
 
     def _get_base_table(self, **defaults: Any) -> "Table":
+        """Get a base table with the default table styles."""
         if self.table_class is None:
             from rich.table import Table
 
             self.table_class = Table
-
-        kw: Dict[str, Any] = {
-            "highlight": self._highlight,
-            "show_header": False,
-        }
-
-        kw.update(defaults)
-        kw.update(self.table_styles)
-        if "box" in kw and kw["box"] is not None:
-            kw["box"] = self.get_box(kw.pop("box", None))
-        return self.table_class(**kw)
+        return self.table_class(**defaults)
 
     def get_table(
         self,
