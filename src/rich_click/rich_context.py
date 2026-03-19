@@ -15,7 +15,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from rich.console import Console
 
 
-class RichContext(click.Context):
+class RichContext():
     """Click Context class endowed with Rich superpowers."""
 
     formatter_class: Type[RichHelpFormatter] = RichHelpFormatter
