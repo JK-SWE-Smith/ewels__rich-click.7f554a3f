@@ -185,17 +185,32 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
             for i in ctx.command.get_params(ctx)
         ]
 
-    def get_objects(self, command: Command, ctx: Context) -> Generator[Parameter, None, None]:
+    def get_objects(self, command: Command, ctx: Context) ->Generator[Parameter,
+        None, None]:
         """List the objects assigned to the panel."""
-        for opt in self.options:
-            # Get the param
-            for param in command.get_params(ctx):
-                if any([opt in [*param.opts, param.name]]):
-                    break
-            # Skip if option is not listed in this group
+        params = command.get_params(ctx)
+    
+        # Build a mapping of parameter names to parameters
+        # Similar to list_all_objects, use opts[0] if flag_value exists, otherwise use name
+        param_names: Dict[str, Parameter] = {}
+        for param in params:
+            if getattr(param, "flag_value", None) and param.opts:
+                name = param.opts[0]
             else:
-                continue
-            yield param
+                name = param.name
+            if name is not None:
+                param_names[name] = param
+    
+        # Also add secondary options to the mapping
+        for param in params:
+            if hasattr(param, "secondary_opts") and param.secondary_opts:
+                for opt in param.secondary_opts:
+                    param_names[opt] = param
+    
+        # Yield parameters that match the panel's options
+        for opt_name in self.options:
+            if opt_name in param_names:
+                yield param_names[opt_name]
 
     def get_table(
         self,
