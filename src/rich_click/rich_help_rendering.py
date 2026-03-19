@@ -44,7 +44,7 @@ class RichClickRichPanel(Panel):
     for rendering help text with rich-click.
     """
 
-    def __init__(self, *args: Any, title_padding: int = 1, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         """
         Create RichClickRichPanel instance.
 
@@ -56,7 +56,7 @@ class RichClickRichPanel(Panel):
 
         """
         super().__init__(*args, **kwargs)
-        self.title_padding = title_padding
+        self.title_padding = kwargs.get("title_padding", 1)
 
     @property
     def _title(self) -> Optional[Text]:
