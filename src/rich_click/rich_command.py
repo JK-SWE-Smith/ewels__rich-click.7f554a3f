@@ -143,16 +143,6 @@ class RichCommand(Command):
                 ),
             )
             return formatter
-
-        try:
-            ctx: RichContext = get_current_context()  # type: ignore[assignment]
-        except RuntimeError:
-            formatter = _get_formatter()
-        else:
-            if not isinstance(ctx, RichContext):
-                formatter = _get_formatter()
-            else:
-                formatter = ctx.make_formatter(error_mode=True)
         return formatter
 
     @overload
