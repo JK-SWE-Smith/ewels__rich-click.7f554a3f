@@ -826,10 +826,7 @@ def _get_command_name_help(
     command_name = None
     if isinstance(ctx.command, Group):
         if command.name not in ctx.command.commands:
-            for k, v in ctx.command.commands.items():
-                if command is v:
-                    command_name = k
-                    break
+            pass
     if command_name is None:
         command_name = command.name or ""
     return Text(command_name, style=formatter.config.style_command)
