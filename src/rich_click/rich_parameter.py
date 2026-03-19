@@ -64,7 +64,7 @@ class RichParameter(click.Parameter):
         """Get the rich help text for this parameter."""
         from rich_click.rich_help_rendering import get_help_parameter
 
-        return get_help_parameter(self, ctx, formatter)
+        return get_help_parameter(self, formatter, ctx)
 
     def get_rich_table_row(
         self,
