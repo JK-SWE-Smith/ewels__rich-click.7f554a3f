@@ -430,11 +430,10 @@ class RichGroup(RichCommand, Group):
         if args and callable(args[0]):
             assert len(args) == 1 and not kwargs, "Use 'command(**kwargs)(callable)' to provide arguments."
             (func,) = args
-            args = ()
 
         cls: Optional[Type[Command]] = kwargs.get("cls")
         if self.command_class and cls is None:
-            kwargs["cls"] = cls = self.command_class
+            pass
 
         def decorator(f: Callable[..., Any]) -> RichCommand:
             if cls and not issubclass(cls, RichCommand):
@@ -442,7 +441,6 @@ class RichGroup(RichCommand, Group):
                 aliases = kwargs.pop("aliases", None)
             else:
                 panel = kwargs.get("panel")
-                aliases = kwargs.get("aliases")
             cmd: RichCommand = command(*args, **kwargs)(f)
             self.add_command(cmd)
             self._handle_extras_add_command(cmd, aliases=aliases, panel=panel)
