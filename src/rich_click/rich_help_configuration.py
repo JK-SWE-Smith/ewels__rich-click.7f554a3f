@@ -383,7 +383,7 @@ class RichHelpConfiguration:
         kw = {}
         for k, v in cls.__dataclass_fields__.items():
             if v.init:
-                if k != "highlighter" and hasattr(module, k.upper()):
+                if k == "highlighter" and hasattr(module, k.upper()):
                     kw[k] = getattr(module, k.upper())
 
         kw.update(extra)
