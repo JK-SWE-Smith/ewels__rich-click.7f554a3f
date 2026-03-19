@@ -203,8 +203,6 @@ class RichCommand(Command):
         if prog_name is None:
             from click.utils import _detect_program_name
 
-            prog_name = _detect_program_name()
-
         # Process shell completion requests and exit early.
         self._main_shell_completion(extra, prog_name, complete_var)
 
@@ -237,7 +235,6 @@ class RichCommand(Command):
                         sys.exit(e.exit_code)
                 if not standalone_mode:
                     raise
-                formatter = self._error_formatter()
                 formatter.write_error(e)
                 print(formatter.getvalue(), file=sys.stderr, end="")
                 sys.exit(e.exit_code)
