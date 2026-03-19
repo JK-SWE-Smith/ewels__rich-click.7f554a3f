@@ -733,13 +733,6 @@ def construct_panels(
                 panel: RichPanel[Any, Any]
                 if isinstance(obj_list, RichPanel):
                     panel = obj_list
-                elif (typ, panel_name) not in defined_panels:
-                    panel = cls(panel_name)
-                    setattr(panel, panel._object_attr, [i for i in obj_list])
-                else:
-                    panel = defined_panels[(typ, panel_name)]
-                    for _obj in obj_list:
-                        panel.add_object(_obj)
                 final_panels.append(panel)
 
     if formatter.config.default_panels_first:
