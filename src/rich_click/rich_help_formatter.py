@@ -358,15 +358,26 @@ class RichHelpFormatter(click.HelpFormatter):
 
         warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
 
-    def write_dl(
-        self,
-        rows: Sequence[Tuple[str, str]],
-        col_max: int = 30,
-        col_spacing: int = 2,
-    ) -> None:
-        import warnings
+    def write_dl(self, rows: Sequence[Tuple[str, str]], col_max: int=30,
+        col_spacing: int=2) ->None:
+        """TODO: Implement this function"""
+        if not rows:
+            return
 
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        # Calculate the maximum width needed for the term column
+        # (capped at col_max)
+        term_widths = [len(term) for term, _ in rows]
+        col_width = min(max(term_widths), col_max)
+
+        # Format and write each row
+        for term, definition in rows:
+            # Truncate term if it's too long
+            display_term = term[:col_max] if len(term) > col_max else term
+        
+            # Create the formatted line: term padded to col_width, then spacing, then definition
+            line = display_term.ljust(col_width) + " " * col_spacing + definition
+        
+            self.write(line)
 
     @contextmanager
     def section(self, name: str) -> Iterator[None]:
