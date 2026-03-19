@@ -364,9 +364,17 @@ class RichHelpFormatter(click.HelpFormatter):
         col_max: int = 30,
         col_spacing: int = 2,
     ) -> None:
-        import warnings
+        if not rows:
+            return
 
-        warnings.warn("Not implemented.", RuntimeWarning, stacklevel=2)
+        col_width = col_max - col_spacing
+    
+        for term, definition in rows:
+            term_display = term[:col_width] if len(term) > col_width else term
+            definition_display = definition[:col_width] if len(definition) > col_width else definition
+        
+            line = f"{term_display:<{col_width}}{' ' * col_spacing}{definition_display}"
+            print(line)
 
     @contextmanager
     def section(self, name: str) -> Iterator[None]:
