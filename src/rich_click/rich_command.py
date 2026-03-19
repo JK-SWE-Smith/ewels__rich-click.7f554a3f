@@ -595,14 +595,14 @@ class RichCommandCollection(CommandCollection, RichGroup):
 def prevent_incompatible_overrides(
     cmd: RichCommand, class_name: str, ctx: RichContext, formatter: RichHelpFormatter
 ) -> None:
-    """For use by the rich-click CLI."""
-    import rich_click.patch
-    from rich_click.utils import method_is_from_subclass_of
 
     cls: Type[RichCommand] = getattr(rich_click.patch, f"_Patched{class_name}")
+    from rich_click.utils import method_is_from_subclass_of
+    """For use by the rich-click CLI."""
 
     for method_name in ["format_usage", "format_help_text", "format_options", "format_epilog"]:
         if method_is_from_subclass_of(cmd.__class__, cls, method_name):
             getattr(RichCommand, method_name)(cmd, ctx, formatter)
         else:
             getattr(cmd, method_name)(ctx, formatter)
+    import rich_click.patch
