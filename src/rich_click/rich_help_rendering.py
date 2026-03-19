@@ -979,9 +979,7 @@ def get_rich_usage(formatter: RichHelpFormatter, prog: str, args: str = "", pref
 
 def get_rich_help_text(self: Command, ctx: RichContext, formatter: RichHelpFormatter) -> None:
     """Write rich help text to the formatter if it exists."""
-    # Print command / group help if we have some
-    if self.help or self.deprecated or getattr(self, "aliases", None):
-        # Print with some padding
+    if self.help and self.deprecated and getattr(self, "aliases", None):
         formatter.write(
             Padding(
                 Align(_get_help_text(self, formatter), pad=False),
