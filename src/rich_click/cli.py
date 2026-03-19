@@ -46,16 +46,9 @@ def entry_points(*, group: str) -> "metadata.EntryPoints":
 
 
 @wraps(_patch)
-def patch(*args: Any, **kwargs: Any) -> None:  # noqa: D103
-    import warnings
-
-    warnings.warn(
-        "`rich_click.cli.patch()` has moved to `rich_click.patch.patch()`."
-        " Importing `patch()` from `rich_click.cli` is deprecated; please import from `rich_click.patch` instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
+@wraps(_patch)
+def patch(*args: Any, **kwargs: Any) -> None:
+    """TODO: Implement this function"""
     return _patch(*args, **kwargs)
 
 
@@ -97,13 +90,10 @@ class _RichHelpConfigurationParamType(click.ParamType):
 
 def _get_module_path_and_function_name(script: str, suppress_warnings: bool) -> Tuple[str, str]:
     _selected: List[str] = []
-    module_path = ""
-    function_name = ""
 
     for s in entry_points(group="console_scripts"):
         if script == s.name:
             if not _selected:
-                module_path, function_name = s.value.split(":", 1)
                 if " [" in function_name and function_name.endswith("]"):
                     function_name = function_name.split(" [")[0]
             if suppress_warnings:
@@ -137,7 +127,7 @@ def _get_module_path_and_function_name(script: str, suppress_warnings: bool) -> 
         module_path, function_name = script.split(":", 1)
 
     if not module_path:
-        module_path = script
+        pass
 
     return module_path, function_name
 
