@@ -132,27 +132,29 @@ class RichCommand(Command):
         return RichHelpConfiguration()
 
     def _error_formatter(self) -> RichHelpFormatter:
-        from click import get_current_context
+        """Create a RichHelpFormatter for error output."""
+        # Get the help configuration from context settings or generate one
+        cfg = self.context_settings.get("rich_help_config")
+        if cfg is None:
+            cfg = self._generate_rich_help_config()
+        elif isinstance(cfg, Mapping):
+            try:
+                cfg = RichHelpConfiguration.load_from_globals(**cfg)
+            except Exception:
+                cfg = RichHelpConfiguration()
+        elif not isinstance(cfg, RichHelpConfiguration):
+            cfg = RichHelpConfiguration()
 
-        def _get_formatter() -> RichHelpFormatter:
-            config = self._generate_rich_help_config()
-            formatter = self.context_class.formatter_class(
-                config=config,
-                export_console_as=(
-                    self.context_class.export_console_as if self.context_class.errors_in_output_format else None
-                ),
-            )
-            return formatter
-
-        try:
-            ctx: RichContext = get_current_context()  # type: ignore[assignment]
-        except RuntimeError:
-            formatter = _get_formatter()
-        else:
-            if not isinstance(ctx, RichContext):
-                formatter = _get_formatter()
-            else:
-                formatter = ctx.make_formatter(error_mode=True)
+        # Create a minimal context for the formatter
+        # We need to create a context since one may not be available at error time
+        ctx = self.make_context(None, [])
+    
+        # Create and return the formatter
+        formatter = RichHelpFormatter(
+            command=self,
+            context=ctx,
+            config=cfg,
+        )
         return formatter
 
     @overload
