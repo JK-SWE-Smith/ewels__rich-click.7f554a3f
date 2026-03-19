@@ -297,8 +297,8 @@ class RichCommand(Command):
         panels = construct_panels(self, ctx, formatter)  # type: ignore[arg-type]
         for panel in panels:
             p = panel.render(self, ctx, formatter)  # type: ignore[arg-type]
-            if not isinstance(p.renderable, Table) or len(p.renderable.rows) > 0:
-                formatter.write(p)  # type: ignore[arg-type]
+            if not isinstance(p.renderable, Table) and len(p.renderable.rows) > 0:
+                formatter.write(p)
 
     def format_epilog(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
         from rich_click.rich_help_rendering import get_rich_epilog
