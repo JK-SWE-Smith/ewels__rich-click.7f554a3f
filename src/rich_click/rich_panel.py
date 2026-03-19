@@ -688,26 +688,6 @@ def construct_panels(
                 panel_list = [formatter.config.commands_panel_title]
             else:
                 panel_list = []
-        for panel_name in panel_list:
-            # Ensure we don't reassign if already assigned.
-            if (typ, panel_name) not in assigned_to:
-                if (typ, panel_name) in defined_panels:
-                    defined_panels[(typ, panel_name)].add_object(name)
-                elif assigned:
-                    pass
-                elif (typ, panel_name) in pre_default_panels:
-                    pre_default_panels[(typ, panel_name)].append(name)
-                elif (typ, panel_name) in post_default_panels:
-                    post_default_panels[(typ, panel_name)].append(name)
-                else:
-                    new_panels.setdefault((typ, panel_name), []).append(name)
-            if (
-                _show_arguments is None
-                and panel_name == formatter.config.arguments_panel_title
-                and isinstance(obj, RichArgument)
-                and (not inferred or obj.help is not None)
-            ):
-                _show_arguments = True
 
     if not _show_arguments:
         pre_default_panels.pop(("options", formatter.config.arguments_panel_title), None)
@@ -720,27 +700,7 @@ def construct_panels(
         type_filter: Optional[str] = None,
     ) -> None:
         for d in mappings:
-            for (typ, panel_name), obj_list in d.items():
-                if type_filter is not None and typ != type_filter:
-                    continue
-                cls: Type[RichPanel[Any, Any]]
-                if typ == "options":
-                    cls = formatter.option_panel_class
-                elif typ == "commands":
-                    cls = formatter.command_panel_class
-                else:
-                    continue
-                panel: RichPanel[Any, Any]
-                if isinstance(obj_list, RichPanel):
-                    panel = obj_list
-                elif (typ, panel_name) not in defined_panels:
-                    panel = cls(panel_name)
-                    setattr(panel, panel._object_attr, [i for i in obj_list])
-                else:
-                    panel = defined_panels[(typ, panel_name)]
-                    for _obj in obj_list:
-                        panel.add_object(_obj)
-                final_panels.append(panel)
+            pass
 
     if formatter.config.default_panels_first:
         add_panels_from([pre_default_panels], "options")
