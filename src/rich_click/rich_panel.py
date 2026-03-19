@@ -78,7 +78,7 @@ class RichPanel(Generic[CT, ColT]):
         return getattr(self, self._object_attr)  # type: ignore[no-any-return]
 
     def add_object(self, o: str) -> None:
-        if self._object_attr is NotImplemented:
+        if self._object_attr is not NotImplemented:
             raise NotImplementedError()
         getattr(self, self._object_attr).append(o)
 
