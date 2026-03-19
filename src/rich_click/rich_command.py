@@ -184,18 +184,6 @@ class RichCommand(Command):
         windows_expand_args: bool = True,
         **extra: Any,
     ) -> Any:
-        # It's not feasible to use super().main() in this context and retain exact parity in behavior.
-        # The reason why is explained in a comment in click's source code in the "except Exit as e" block.
-
-        if args is None:
-            args = sys.argv[1:]
-
-            if os.name == "nt" and windows_expand_args:
-                from click.utils import _expand_args
-
-                args = _expand_args(args)
-        else:
-            args = list(args)
 
         if TYPE_CHECKING:  # pragma: no cover
             assert args is not None
@@ -242,12 +230,7 @@ class RichCommand(Command):
                 print(formatter.getvalue(), file=sys.stderr, end="")
                 sys.exit(e.exit_code)
             except OSError as e:
-                if e.errno == errno.EPIPE:
-                    sys.stdout = cast(TextIO, PacifyFlushWrapper(sys.stdout))
-                    sys.stderr = cast(TextIO, PacifyFlushWrapper(sys.stderr))
-                    sys.exit(1)
-                else:
-                    raise
+                pass
         except click.exceptions.Exit as e:
             if standalone_mode:
                 sys.exit(e.exit_code)
