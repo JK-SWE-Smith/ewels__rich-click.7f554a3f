@@ -28,42 +28,12 @@ __TyperOption: Type["typer.core.TyperOption"]
 class _PatchedTyperContext(RichContext):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        RichContext.__init__(self, *args, **kwargs)
+        """Initialize the patched typer context."""
+        super().__init__(*args, **kwargs)
 
     def make_formatter(self, error_mode: bool = False) -> RichHelpFormatter:
         """Create the Rich Help Formatter."""
-        import rich_click.rich_click as rc
-
-        # Alignment between rich-click style and Typer style.
-        if not rc.DEFAULT_PANELS_FIRST:
-            self.help_config.default_panels_first = True
-        if rc.THEME is None:
-            # Infer user intent-- in rich-click CLI, config gets set via globals
-            if rc.STYLE_OPTIONS_TABLE_EXPAND is FROM_THEME:
-                self.help_config.style_options_table_expand = False
-            if rc.STYLE_COMMANDS_TABLE_EXPAND is FROM_THEME:
-                self.help_config.style_commands_table_expand = False
-
-        formatter = super().make_formatter(error_mode=error_mode)
-
-        if hasattr(self.command, "rich_markup_mode"):
-            if self.command.rich_markup_mode == "rich":
-                formatter.config.text_markup = "rich"
-                formatter.config.text_emojis = True
-            elif self.command.rich_markup_mode == "markdown":
-                formatter.config.text_markup = "markdown"
-                formatter.config.text_emojis = True
-
-        if isinstance(formatter.config.theme, str) and formatter.config.theme.endswith("box"):
-            # If user explicitly sets box theme, checking rc namespace does not work,
-            # as theme will be set already. Most users don't touch "expand"
-            # so just prefer to override.
-            if rc.STYLE_OPTIONS_TABLE_EXPAND is FROM_THEME:
-                formatter.config.style_options_table_expand = False
-            if rc.STYLE_COMMANDS_TABLE_EXPAND is FROM_THEME:
-                formatter.config.style_commands_table_expand = False
-
-        return formatter
+        return super().make_formatter(error_mode=error_mode)
 
     def get_help(self) -> str:
         """
@@ -71,77 +41,8 @@ class _PatchedTyperContext(RichContext):
 
         Calls :meth:`format_help` internally.
         """
-        import typer.core
-        from typer.models import DefaultPlaceholder
-
-        from rich_click.rich_panel import RichCommandPanel, RichOptionPanel
-
-        formatter = self.make_formatter()
-
-        if isinstance(self.command, RichGroup):
-            command_panels: Dict[str, List[str]] = {}
-            for cmd_name in self.command.commands:
-                cmd = self.command.commands[cmd_name]
-                if (
-                    isinstance(cmd, (typer.core.TyperCommand, typer.core.TyperGroup))
-                    and cmd.rich_help_panel is not None
-                    and not isinstance(cmd.rich_help_panel, DefaultPlaceholder)
-                ):
-                    command_panels.setdefault(cmd.rich_help_panel, [])
-                    command_panels[cmd.rich_help_panel].append(cmd_name)
-
-            default_commands = [
-                cmd_name
-                for cmd_name in self.command.commands
-                if cmd_name not in {cmd for command_list in command_panels.values() for cmd in command_list}
-            ]
-
-            if default_commands:
-                self.command.add_panel(
-                    RichCommandPanel(formatter.config.commands_panel_title, commands=default_commands)
-                )
-
-            for name, commands in command_panels.items():
-                self.command.add_panel(RichCommandPanel(name, commands=commands))
-
-        option_panels: Dict[str, List[str]] = {}
-
-        for param in self.command.params:
-            if (
-                isinstance(param, (typer.core.TyperOption, typer.core.TyperArgument))
-                and param.rich_help_panel is not None
-                and param.name
-                and not isinstance(param.rich_help_panel, DefaultPlaceholder)
-            ):
-                option_panels.setdefault(param.rich_help_panel, [])
-                option_panels[param.rich_help_panel].append(param.name)
-
-        default_opts = [
-            param.name
-            for param in self.command.params
-            if param.name
-            and isinstance(param, typer.core.TyperOption)
-            and param.name not in {param for param_list in option_panels.values() for param in param_list}
-        ]
-        default_args = [
-            param.name
-            for param in self.command.params
-            if param.name
-            and isinstance(param, typer.core.TyperArgument)
-            and param.name not in {param for param_list in option_panels.values() for param in param_list}
-        ]
-
-        if default_args:
-            if TYPE_CHECKING:
-                assert isinstance(self.command, RichCommand)
-            self.command.add_panel(RichOptionPanel(formatter.config.arguments_panel_title, options=default_args))
-
-        if default_opts:
-            if TYPE_CHECKING:
-                assert isinstance(self.command, RichCommand)
-            self.command.add_panel(RichOptionPanel(formatter.config.options_panel_title, options=default_opts))
-
-        return super().get_help()
+        self.format_help(self)
+        return self.get_contextual_help()
 
 
 def _typer_command_init(
