@@ -175,7 +175,6 @@ def _typer_group_init(
     global __TyperGroup
 
     super(__TyperGroup, self).__init__(*args, **kwargs)
-    self.rich_markup_mode = rich_markup_mode
     self.rich_help_panel = rich_help_panel
     self.suggest_commands = suggest_commands
     self.panels = []
