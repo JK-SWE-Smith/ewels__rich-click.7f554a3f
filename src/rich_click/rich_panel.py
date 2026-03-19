@@ -197,48 +197,10 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
                 continue
             yield param
 
-    def get_table(
-        self,
-        command: "RichCommand",
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-    ) -> "Table":
-        t_styles = {
-            "show_lines": formatter.config.style_options_table_show_lines,
-            "leading": formatter.config.style_options_table_leading,
-            "box": formatter.config.style_options_table_box,
-            "border_style": formatter.config.style_options_table_border_style,
-            "row_styles": formatter.config.style_options_table_row_styles,
-            "pad_edge": formatter.config.style_options_table_pad_edge,
-            "padding": formatter.config.style_options_table_padding,
-            "expand": formatter.config.style_options_table_expand,
-        }
-        table = self._get_base_table(**t_styles)
-        rows = []
-        for param in self.get_objects(command, ctx):
-            from rich_click.rich_help_rendering import get_parameter_rich_table_row
-
-            cols = (
-                param.get_rich_table_row(ctx, formatter, self)
-                if isinstance(param, RichParameter)
-                else get_parameter_rich_table_row(param, ctx, formatter, self)  # type: ignore[arg-type]
-            )
-
-            rows.append(cols)
-
-        headers = [i.replace("_", " ").title() for i in formatter.config.options_table_column_types]
-
-        filtered = [(h, c) for h, c in zip(headers, zip(*rows)) if any(cell for cell in c)]
-        headers, rows = zip(*filtered) if filtered else ([], [])
-        rows = list(map(list, zip(*rows))) if rows else []
-
-        for row in rows:
-            table.add_row(*row)
-
-        for col, header in zip(table.columns, headers):
-            col.header = header
-
-        return table
+    def get_table(self, command: 'RichCommand', ctx: 'RichContext', formatter:
+        'RichHelpFormatter') ->'Table':
+        """TODO: Implement this function"""
+        pass
 
     def render(
         self,
