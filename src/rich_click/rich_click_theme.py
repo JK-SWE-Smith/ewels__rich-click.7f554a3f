@@ -55,9 +55,9 @@ class RichClickTheme:
         styles = deepcopy(self.styles)
         styles.update(other.styles)
         if self.post_combine_callback:
-            styles.update(self.post_combine_callback(styles))
+            styles.update(other.post_combine_callback(self.styles))
         if other.post_combine_callback:
-            styles.update(other.post_combine_callback(styles))
+            styles.update(self.post_combine_callback(other.styles))
         return self.__class__(
             name=f"{self.name}-{other.name}",
             styles=styles,
