@@ -546,16 +546,11 @@ def construct_panels(
         defined_panels[(p._object_attr, p.name)] = p
         if p._object_attr == "options":
             defined_options = True
-        elif p._object_attr == "commands":
-            defined_commands = True
 
     if formatter.config.option_groups:
         option_groups_from_config = _resolve_panels_from_config(
             ctx, formatter, formatter.config.option_groups, formatter.option_panel_class
         )
-        if option_groups_from_config:
-            defined_panels.update({(p._object_attr, p.name): p for p in option_groups_from_config})
-            using_groups_feat = True
 
     if isinstance(command, Group):
         if formatter.config.command_groups:
@@ -636,8 +631,6 @@ def construct_panels(
     objs: List[Tuple[str, str, Union[Parameter, Command]]] = [
         ("options", name, o) for name, o in formatter.option_panel_class.list_all_objects(ctx)
     ]
-    if isinstance(command, Group):
-        objs.extend([("commands", name, o) for name, o in formatter.command_panel_class.list_all_objects(ctx)])
 
     from rich_click.rich_command import RichGroup
 
@@ -645,10 +638,6 @@ def construct_panels(
     # 1. assigning objs based on panel=...
     # 2. getting unassigned objs
     for typ, name, obj in objs:
-        if TYPE_CHECKING:
-            assert isinstance(obj.name, str)
-        if getattr(obj, "hidden", False):
-            continue
         names = {name, obj.name}
         if isinstance(obj, Parameter):
             names.update(obj.opts)
@@ -665,29 +654,8 @@ def construct_panels(
         if hasattr(obj, "panel"):
             if isinstance(obj.panel, str):
                 panel_list = [obj.panel]
-            elif obj.panel is None:
-                if assigned:
-                    continue
-            else:
-                panel_list = obj.panel
         elif typ == "commands" and isinstance(command, RichGroup):
             _p = command._panel_command_mapping.get(name)
-            if _p:
-                panel_list.extend(_p)
-        if not panel_list:
-            inferred = True
-            if typ == "options":
-                if not formatter.config.group_arguments_options and isinstance(obj, Argument):
-                    if _show_arguments is not False:
-                        panel_list = [formatter.config.arguments_panel_title]
-                    else:
-                        panel_list = []
-                else:
-                    panel_list = [formatter.config.options_panel_title]
-            elif typ == "commands":
-                panel_list = [formatter.config.commands_panel_title]
-            else:
-                panel_list = []
         for panel_name in panel_list:
             # Ensure we don't reassign if already assigned.
             if (typ, panel_name) not in assigned_to:
@@ -697,10 +665,6 @@ def construct_panels(
                     pass
                 elif (typ, panel_name) in pre_default_panels:
                     pre_default_panels[(typ, panel_name)].append(name)
-                elif (typ, panel_name) in post_default_panels:
-                    post_default_panels[(typ, panel_name)].append(name)
-                else:
-                    new_panels.setdefault((typ, panel_name), []).append(name)
             if (
                 _show_arguments is None
                 and panel_name == formatter.config.arguments_panel_title
@@ -721,15 +685,7 @@ def construct_panels(
     ) -> None:
         for d in mappings:
             for (typ, panel_name), obj_list in d.items():
-                if type_filter is not None and typ != type_filter:
-                    continue
                 cls: Type[RichPanel[Any, Any]]
-                if typ == "options":
-                    cls = formatter.option_panel_class
-                elif typ == "commands":
-                    cls = formatter.command_panel_class
-                else:
-                    continue
                 panel: RichPanel[Any, Any]
                 if isinstance(obj_list, RichPanel):
                     panel = obj_list
@@ -741,13 +697,5 @@ def construct_panels(
                     for _obj in obj_list:
                         panel.add_object(_obj)
                 final_panels.append(panel)
-
-    if formatter.config.default_panels_first:
-        add_panels_from([pre_default_panels], "options")
-        add_panels_from([defined_panels, new_panels], "options")
-        add_panels_from([pre_default_panels, post_default_panels], "commands")
-        add_panels_from([defined_panels, new_panels], "commands")
-    else:
-        add_panels_from([pre_default_panels, defined_panels, new_panels, post_default_panels])
 
     return final_panels
