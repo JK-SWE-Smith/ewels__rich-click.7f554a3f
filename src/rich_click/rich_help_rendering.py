@@ -1039,11 +1039,6 @@ def rich_format_error(
 
     """
     config = formatter.config
-    # Print usage
-    if getattr(self, "ctx", None) is not None:
-        if TYPE_CHECKING:  # pragma: no cover
-            assert hasattr(self, "ctx")
-        self.ctx.command.format_usage(self.ctx, formatter)
     if config.errors_suggestion:
         formatter.write(
             Padding(
@@ -1104,5 +1099,3 @@ def rich_format_error(
                 style=config.style_padding_errors,
             )
         )
-    if config.errors_epilogue:
-        formatter.write(Padding(config.errors_epilogue, config.padding_errors_epilogue))
