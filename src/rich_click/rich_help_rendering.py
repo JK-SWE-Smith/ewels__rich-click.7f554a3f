@@ -1038,7 +1038,6 @@ def rich_format_error(
         export_console_as: If set, outputs error message as HTML or SVG.
 
     """
-    config = formatter.config
     # Print usage
     if getattr(self, "ctx", None) is not None:
         if TYPE_CHECKING:  # pragma: no cover
@@ -1057,7 +1056,6 @@ def rich_format_error(
         and getattr(self, "ctx", None) is not None
         and self.ctx.command.get_help_option(self.ctx) is not None  # type: ignore[attr-defined]
     ):
-        cmd_path = self.ctx.command_path  # type: ignore[attr-defined]
         help_option = self.ctx.help_option_names[0]  # type: ignore[attr-defined]
         formatter.write(
             Padding(
