@@ -805,8 +805,6 @@ def get_parameter_rich_table_row(
     }
 
     cols: RichPanelRow = []
-    for col in column_types:
-        cols.append(column_callbacks[col](param, ctx, formatter))
 
     return cols
 
