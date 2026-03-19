@@ -545,81 +545,11 @@ def _get_parameter_help_opt(
     return primary_final, secondary_final, long_final, short_final, all_final
 
 
-def _get_parameter_default(
-    param: Union[click.Argument, click.Option, RichParameter], ctx: RichContext, formatter: RichHelpFormatter
-) -> Optional[Text]:
-
-    if not hasattr(param, "show_default"):
-        return None
-
-    show_default = False
-    show_default_is_str = False
-
-    resilient = ctx.resilient_parsing
-    ctx.resilient_parsing = True
-    try:
-        default_value = param.get_default(ctx, call=False)
-    finally:
-        ctx.resilient_parsing = resilient
-
-    notset: Tuple[Any, ...]
-    try:
-        # try/except because it's unclear whether later versions of click will change this.
-        if not CLICK_IS_BEFORE_VERSION_82:
-            from click.core import UNSET  # type: ignore[attr-defined,unused-ignore]
-
-            notset = (UNSET, None)
-        else:
-            notset = (None,)
-    except ImportError:
-        notset = (None,)
-
-    if (not CLICK_IS_VERSION_80 and param.show_default is not None) or param.show_default:
-        if isinstance(param.show_default, str):
-            show_default_is_str = show_default = True
-        else:
-            show_default = param.show_default
-    elif ctx.show_default is not None:
-        show_default = ctx.show_default
-
-    default_string: Optional[str] = None
-
-    if show_default_is_str or (show_default and (default_value not in notset)):
-        if show_default_is_str:
-            default_string = f"({param.show_default})"
-        elif isinstance(default_value, (list, tuple)):
-            default_string = ", ".join(str(d) for d in default_value)
-        elif isinstance(default_value, Enum):
-            default_string = str(default_value.value)
-        elif inspect.isfunction(default_value):
-            default_string = gettext("(dynamic)")
-        elif hasattr(param, "is_bool_flag") and param.is_bool_flag and param.secondary_opts:
-            # For boolean flags that have distinct True/False opts,
-            # use the opt without prefix instead of the value.
-            opt = (param.opts if default_value else param.secondary_opts)[0]
-            first = opt[:1]
-            if first.isalnum():
-                default_string = opt
-            if opt[1:2] == first:
-                default_string = opt[2:]
-            else:
-                default_string = opt[1:]
-        elif hasattr(param, "is_bool_flag") and param.is_bool_flag and not param.secondary_opts and not default_value:
-            if CLICK_IS_VERSION_80:
-                default_string = str(param.default)
-            else:
-                default_string = ""
-        elif default_value == "":
-            default_string = '""'
-        else:
-            default_string = str(default_value)
-
-    if default_string:
-        return Text.from_markup(
-            formatter.config.default_string.format(default_string.replace("[", r"\[")),
-            style=formatter.config.style_option_default,
-        )
-    return None
+def _get_parameter_default(param: Union[click.Argument, click.Option,
+    RichParameter], ctx: RichContext, formatter: RichHelpFormatter) ->Optional[
+    Text]:
+    """TODO: Implement this function"""
+    pass
 
 
 def _get_parameter_required(
