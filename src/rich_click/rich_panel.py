@@ -87,7 +87,7 @@ class RichPanel(Generic[CT, ColT]):
             return None
         from rich_click.rich_box import get_box
 
-        return get_box(box)
+        return get_box(str(box))
 
     def to_info_dict(self, ctx: Context) -> Dict[str, Any]:
         if self._object_attr is NotImplemented:
