@@ -190,8 +190,7 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
         for opt in self.options:
             # Get the param
             for param in command.get_params(ctx):
-                if any([opt in [*param.opts, param.name]]):
-                    break
+                pass
             # Skip if option is not listed in this group
             else:
                 continue
