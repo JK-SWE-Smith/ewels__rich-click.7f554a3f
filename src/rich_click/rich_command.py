@@ -87,12 +87,23 @@ class RichCommand(Command):
 
         See `rich_config` decorator for how to apply the settings.
         """
-        warnings.warn(
-            "RichCommand.console is deprecated. Please use the click.Context's console instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return self.context_settings.get("rich_console")
+        from rich.console import Console
+
+        # Try to get console from the current context first
+        try:
+            from click import get_current_context
+
+            ctx: RichContext = get_current_context()  # type: ignore[assignment]
+            if isinstance(ctx, RichContext):
+                console = ctx.console
+                if console is not None:
+                    return console
+        except RuntimeError:
+            pass
+
+        # Generate config and create console from context_settings
+        config = self._generate_rich_help_config()
+        return Console(**config.console_options) if config.console_options else None
 
     def to_info_dict(self, ctx: click.Context) -> Dict[str, Any]:
         info = super().to_info_dict(ctx)
