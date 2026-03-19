@@ -360,104 +360,8 @@ class RichGroup(RichCommand, Group):
     command_class: Optional[Type[RichCommand]] = RichCommand
     group_class: Optional[Union[Type[Group], Type[type]]] = type
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Create RichGroup instance."""
-        super().__init__(*args, **kwargs)
-
-        self._alias_mapping: Dict[str, str] = {}
-        # This allows non-RichCommands to be assigned to panels
-        # + assigns without requiring mutation of panels.
-        self._panel_command_mapping: Dict[str, List[str]] = {}
-
-        for name in self.commands:
-            cmd = self.commands[name]
-
-            aliases: Optional[Iterable[str]] = getattr(cmd, "aliases", None)
-            if aliases:
-                for alias in aliases:
-                    self._alias_mapping[alias] = name
-
-            panel: Optional[str] = getattr(cmd, "panel", None)
-            if cmd.name and panel:
-                self.add_command_to_panel(cmd, panel)
-
-    def format_commands(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
-        # Not used
-        pass
-
-    def format_help(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
-        if OVERRIDES_GUARD:
-            prevent_incompatible_overrides(self, "RichGroup", ctx, formatter)
-        else:
-            self.format_usage(ctx, formatter)
-            self.format_help_text(ctx, formatter)
-            self.format_options(ctx, formatter)
-            self.format_epilog(ctx, formatter)
-
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:
-        """Alias for :meth:`main`."""
-        # Include this here because I run into a false warning
-        # in the PyCharm IDE otherwise; for some reason PyCharm doesn't
-        # seem to think RichGroups are callable. (No issues with Mypy, though.)
-        return super().__call__(*args, **kwargs)
-
     @overload
     def command(self, __func: Callable[..., Any]) -> RichCommand: ...
-
-    @overload
-    def command(self, *args: Any, **kwargs: Any) -> Callable[[Callable[..., Any]], RichCommand]: ...
-
-    def command(self, *args: Any, **kwargs: Any) -> Union[Callable[[Callable[..., Any]], RichCommand], RichCommand]:
-        """
-        A shortcut decorator for declaring and attaching a command to
-        the group. This takes the same arguments as :func:`command` and
-        immediately registers the created command with this group by
-        calling :meth:`add_command`.
-
-        To customize the command class used, set the
-        :attr:`command_class` attribute.
-
-        .. versionchanged:: 8.1
-            This decorator can be applied without parentheses.
-
-        .. versionchanged:: 8.0
-            Added the :attr:`command_class` attribute.
-        """  # noqa: D401
-        from rich_click.decorators import command
-
-        func: Optional[Callable[..., Any]] = None
-
-        if args and callable(args[0]):
-            assert len(args) == 1 and not kwargs, "Use 'command(**kwargs)(callable)' to provide arguments."
-            (func,) = args
-            args = ()
-
-        cls: Optional[Type[Command]] = kwargs.get("cls")
-        if self.command_class and cls is None:
-            kwargs["cls"] = cls = self.command_class
-
-        def decorator(f: Callable[..., Any]) -> RichCommand:
-            if cls and not issubclass(cls, RichCommand):
-                panel = kwargs.pop("panel", None)
-                aliases = kwargs.pop("aliases", None)
-            else:
-                panel = kwargs.get("panel")
-                aliases = kwargs.get("aliases")
-            cmd: RichCommand = command(*args, **kwargs)(f)
-            self.add_command(cmd)
-            self._handle_extras_add_command(cmd, aliases=aliases, panel=panel)
-            return cmd
-
-        if func is not None:
-            return decorator(func)
-
-        return decorator
-
-    @overload
-    def group(self, __func: Callable[..., Any]) -> "RichGroup": ...
-
-    @overload
-    def group(self, *args: Any, **kwargs: Any) -> Callable[[Callable[..., Any]], "RichGroup"]: ...
 
     def group(self, *args: Any, **kwargs: Any) -> Union[Callable[[Callable[..., Any]], "RichGroup"], "RichGroup"]:
         """
@@ -508,6 +412,118 @@ class RichGroup(RichCommand, Group):
 
         return decorator
 
+    def add_command(
+        self,
+        cmd: click.Command,
+        name: Optional[str] = None,
+        aliases: Optional[Iterable[str]] = None,
+        panel: Optional[Union[str, List[str]]] = None,
+    ) -> None:
+        """
+        Register another :class:`Command` with this group. If the name
+        is not provided, the name of the command is used.
+        """
+        super().add_command(cmd, name)
+        _name: str = name or cmd.name  # type: ignore[assignment]
+        if aliases or panel:
+            self._handle_extras_add_command(cmd, name=name, aliases=aliases, panel=panel)
+
+    @overload
+    def group(self, __func: Callable[..., Any]) -> "RichGroup": ...
+
+    def command(self, *args: Any, **kwargs: Any) -> Union[Callable[[Callable[..., Any]], RichCommand], RichCommand]:
+        """
+        A shortcut decorator for declaring and attaching a command to
+        the group. This takes the same arguments as :func:`command` and
+        immediately registers the created command with this group by
+        calling :meth:`add_command`.
+
+        To customize the command class used, set the
+        :attr:`command_class` attribute.
+
+        .. versionchanged:: 8.1
+            This decorator can be applied without parentheses.
+
+        .. versionchanged:: 8.0
+            Added the :attr:`command_class` attribute.
+        """  # noqa: D401
+        from rich_click.decorators import command
+
+        func: Optional[Callable[..., Any]] = None
+
+        if args and callable(args[0]):
+            assert len(args) == 1 and not kwargs, "Use 'command(**kwargs)(callable)' to provide arguments."
+            (func,) = args
+            args = ()
+
+        cls: Optional[Type[Command]] = kwargs.get("cls")
+        if self.command_class and cls is None:
+            kwargs["cls"] = cls = self.command_class
+
+        def decorator(f: Callable[..., Any]) -> RichCommand:
+            if cls and not issubclass(cls, RichCommand):
+                panel = kwargs.pop("panel", None)
+                aliases = kwargs.pop("aliases", None)
+            else:
+                panel = kwargs.get("panel")
+                aliases = kwargs.get("aliases")
+            cmd: RichCommand = command(*args, **kwargs)(f)
+            self.add_command(cmd)
+            self._handle_extras_add_command(cmd, aliases=aliases, panel=panel)
+            return cmd
+
+        if func is not None:
+            return decorator(func)
+
+        return decorator
+
+    @overload
+    def command(self, *args: Any, **kwargs: Any) -> Callable[[Callable[..., Any]], RichCommand]: ...
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        """Alias for :meth:`main`."""
+        # Include this here because I run into a false warning
+        # in the PyCharm IDE otherwise; for some reason PyCharm doesn't
+        # seem to think RichGroups are callable. (No issues with Mypy, though.)
+        return super().__call__(*args, **kwargs)
+
+    def format_help(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
+        if OVERRIDES_GUARD:
+            prevent_incompatible_overrides(self, "RichGroup", ctx, formatter)
+        else:
+            self.format_usage(ctx, formatter)
+            self.format_help_text(ctx, formatter)
+            self.format_options(ctx, formatter)
+            self.format_epilog(ctx, formatter)
+
+    @overload
+    def group(self, *args: Any, **kwargs: Any) -> Callable[[Callable[..., Any]], "RichGroup"]: ...
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Create RichGroup instance."""
+        super().__init__(*args, **kwargs)
+
+        self._alias_mapping: Dict[str, str] = {}
+        # This allows non-RichCommands to be assigned to panels
+        # + assigns without requiring mutation of panels.
+        self._panel_command_mapping: Dict[str, List[str]] = {}
+
+        for name in self.commands:
+            cmd = self.commands[name]
+
+            aliases: Optional[Iterable[str]] = getattr(cmd, "aliases", None)
+            if aliases:
+                for alias in aliases:
+                    self._alias_mapping[alias] = name
+
+            panel: Optional[str] = getattr(cmd, "panel", None)
+            if cmd.name and panel:
+                self.add_command_to_panel(cmd, panel)
+
+    def format_commands(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
+        # Not used
+        pass
+
     def _handle_extras_add_command(
         self,
         cmd: click.Command,
@@ -540,22 +556,6 @@ class RichGroup(RichCommand, Group):
     def get_command(self, ctx: click.Context, cmd_name: str) -> Optional[click.Command]:
         _cmd_name = self._alias_mapping.get(cmd_name, cmd_name)
         return super().get_command(ctx, _cmd_name)
-
-    def add_command(
-        self,
-        cmd: click.Command,
-        name: Optional[str] = None,
-        aliases: Optional[Iterable[str]] = None,
-        panel: Optional[Union[str, List[str]]] = None,
-    ) -> None:
-        """
-        Register another :class:`Command` with this group. If the name
-        is not provided, the name of the command is used.
-        """
-        super().add_command(cmd, name)
-        _name: str = name or cmd.name  # type: ignore[assignment]
-        if aliases or panel:
-            self._handle_extras_add_command(cmd, name=name, aliases=aliases, panel=panel)
 
     def add_command_to_panel(
         self,
