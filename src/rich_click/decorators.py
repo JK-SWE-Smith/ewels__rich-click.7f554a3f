@@ -85,7 +85,7 @@ def group(
     if callable(name):
         return command(cls=cls, **attrs)(name)
 
-    return command(name, cls, **attrs)
+    return command(cls, name, **attrs)
 
 
 CmdType = TypeVar("CmdType", bound=Command)
