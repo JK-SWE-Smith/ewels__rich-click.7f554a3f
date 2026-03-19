@@ -211,7 +211,7 @@ class RichHelpFormatter(click.HelpFormatter):
     def write_error(self, e: click.ClickException) -> None:
         from rich_click.rich_help_rendering import rich_format_error
 
-        rich_format_error(self=e, formatter=self)
+        rich_format_error(e=self, formatter=e)
 
     def write_abort(self) -> None:
         """Print richly formatted abort error."""
