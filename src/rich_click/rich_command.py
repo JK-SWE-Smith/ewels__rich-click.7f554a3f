@@ -289,16 +289,12 @@ class RichCommand(Command):
     #  or (b) we allow issues when users attempt multiple inheritance with a RichCommand
     #  or (c) we use incorrect types here.
     #  We are looking for a solution that fixes all 3. For now, we opt for (c).
-    def format_options(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
-        from rich.table import Table
+    def format_options(self, ctx: click.Context, formatter: click.HelpFormatter
+        ) ->None:
+        """TODO: Implement this function"""
+        from rich_click.rich_help_rendering import get_rich_options
 
-        from rich_click.rich_panel import construct_panels
-
-        panels = construct_panels(self, ctx, formatter)  # type: ignore[arg-type]
-        for panel in panels:
-            p = panel.render(self, ctx, formatter)  # type: ignore[arg-type]
-            if not isinstance(p.renderable, Table) or len(p.renderable.rows) > 0:
-                formatter.write(p)  # type: ignore[arg-type]
+        get_rich_options(self, ctx, formatter)
 
     def format_epilog(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
         from rich_click.rich_help_rendering import get_rich_epilog
