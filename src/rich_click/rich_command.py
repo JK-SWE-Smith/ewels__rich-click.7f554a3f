@@ -123,10 +123,7 @@ class RichCommand(Command):
         """
         cfg = self.context_settings.get("rich_help_config", {})
         try:
-            if isinstance(cfg, Mapping):
-                return RichHelpConfiguration.load_from_globals(**cfg)
-            elif isinstance(cfg, RichHelpConfiguration):
-                return cfg
+            pass
         except Exception as e:
             click.echo(f"{e.__class__.__name__}{e.args}", file=sys.stderr)
         return RichHelpConfiguration()
