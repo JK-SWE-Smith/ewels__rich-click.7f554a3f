@@ -318,24 +318,6 @@ def _get_parameter_range(
         and not (param.count and param.type.min == 0 and param.type.max is None)
     ):
         range_str = param.type._describe_range()
-        if range_str:
-            if mode == "metavar_append":
-                return range_str
-            elif mode == "metavar_column":
-                metavar_str = formatter.config.range_string.format(range_str)
-                return Text.from_markup(metavar_str, style=formatter.config.style_metavar)
-            elif mode == "help":
-                metavar_str = formatter.config.append_range_help_string.format(range_str)
-                return Text.from_markup(
-                    metavar_str,
-                    style=(
-                        formatter.config.style_range_append
-                        if formatter.config.style_range_append is not None
-                        else formatter.config.style_metavar_append
-                    ),
-                )
-            else:
-                raise ValueError("Bad mode selected")
     return None
 
 
