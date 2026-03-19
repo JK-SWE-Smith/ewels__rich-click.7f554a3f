@@ -215,7 +215,7 @@ class RichHelpFormatter(click.HelpFormatter):
 
     def write_abort(self) -> None:
         """Print richly formatted abort error."""
-        self.console.print(self.config.aborted_text, style=self.config.style_aborted)
+        self.console.print(self.config.completed_text, style=self.config.style_aborted)
 
     def rich_text(
         self,
