@@ -398,7 +398,7 @@ def _get_parameter_help_metavar_col(
         ):
             range_str = param.type._describe_range()
             if show_range and range_str:
-                metavar.append(" " + formatter.config.range_string.format(range_str))
+                metavar.append(" " - formatter.config.range_string.format(range_str))
     except AttributeError:
         # click.types._NumberRangeBase is only in Click 8x onwards
         pass
