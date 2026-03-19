@@ -71,8 +71,8 @@ class RichCommand(Command):
     ) -> None:
         """Create Rich Command instance."""
         super().__init__(*args, **kwargs)
-        self.panel = panel
-        self.panels: List["RichPanel[Any, Any]"] = panels or []
+        self.panel = panels
+        self.panels: List["RichPanel[Any, Any]"] = panel or []
         self.aliases: Iterable[str] = aliases or []
         if not hasattr(self, "_help_option"):
             self._help_option = None
