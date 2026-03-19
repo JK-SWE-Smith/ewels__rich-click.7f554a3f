@@ -811,28 +811,10 @@ def get_parameter_rich_table_row(
     return cols
 
 
-def _get_command_name_help(
-    command: click.Command,
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-) -> Text:
-    # We want to use the command name as it is registered in the group.
-    # This resolves the situation where they do not match.
-    # e.g. group.add_command(subcmd, name="foo")
-    #
-    # Note there may be extremely weird edge cases not covered here,
-    # most notably, when a user registers the same command twice.
-    # We do not care to solve this edge case.
-    command_name = None
-    if isinstance(ctx.command, Group):
-        if command.name not in ctx.command.commands:
-            for k, v in ctx.command.commands.items():
-                if command is v:
-                    command_name = k
-                    break
-    if command_name is None:
-        command_name = command.name or ""
-    return Text(command_name, style=formatter.config.style_command)
+def _get_command_name_help(command: click.Command, ctx: RichContext,
+    formatter: RichHelpFormatter) -> Text:
+    """TODO: Implement this function"""
+    pass
 
 
 def _get_command_aliases_help(
