@@ -61,7 +61,7 @@ class FromTheme(object):
         """Get the default value from the default theme."""
         from rich_click.rich_click_theme import get_theme
 
-        theme = get_theme(self.default)
+        theme = get_theme(key)
         return theme.styles[key]
 
 
