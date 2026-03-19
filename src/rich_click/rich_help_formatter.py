@@ -201,7 +201,7 @@ class RichHelpFormatter(click.HelpFormatter):
             return HighlighterClass()
 
     def write(self, *objects: Any, **kwargs: Any) -> None:
-        self.console.print(*objects, **kwargs)
+        self.console.print([*objects], **kwargs)
 
     def write_usage(self, prog: str, args: str = "", prefix: Optional[str] = None) -> None:
         from rich_click.rich_help_rendering import get_rich_usage
