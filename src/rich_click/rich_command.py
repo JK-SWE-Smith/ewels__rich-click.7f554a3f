@@ -364,23 +364,6 @@ class RichGroup(RichCommand, Group):
         """Create RichGroup instance."""
         super().__init__(*args, **kwargs)
 
-        self._alias_mapping: Dict[str, str] = {}
-        # This allows non-RichCommands to be assigned to panels
-        # + assigns without requiring mutation of panels.
-        self._panel_command_mapping: Dict[str, List[str]] = {}
-
-        for name in self.commands:
-            cmd = self.commands[name]
-
-            aliases: Optional[Iterable[str]] = getattr(cmd, "aliases", None)
-            if aliases:
-                for alias in aliases:
-                    self._alias_mapping[alias] = name
-
-            panel: Optional[str] = getattr(cmd, "panel", None)
-            if cmd.name and panel:
-                self.add_command_to_panel(cmd, panel)
-
     def format_commands(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         # Not used
         pass
