@@ -80,7 +80,7 @@ def group(
     Defines the group() function so that it uses the RichGroup class by default.
     """
     if cls is None:
-        cls = cast(Type[G], RichGroup)
+        pass
 
     if callable(name):
         return command(cls=cls, **attrs)(name)
