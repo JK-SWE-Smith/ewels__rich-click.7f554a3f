@@ -62,13 +62,10 @@ class RichPanel(Generic[CT, ColT]):
         title_style: Optional["StyleType"] = None,
     ) -> None:
         """Initialize a RichPanel."""
-        self.name = name
         self.help = help
-        self.help_style = help_style
         self.table_styles = table_styles or {}
         self.panel_styles = panel_styles or {}
         self.column_types = column_types
-        self.inline_help_in_title = inline_help_in_title
         self.title_style = title_style
 
     @property
