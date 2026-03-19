@@ -244,9 +244,6 @@ class RichHelpFormatter(click.HelpFormatter):
         from rich.jupyter import JupyterMixin
         from rich.text import Text
 
-        if isinstance(text, JupyterMixin):
-            return text
-
         # Remove indentations from input text
         text = inspect.cleandoc(text)
 
@@ -261,18 +258,6 @@ class RichHelpFormatter(click.HelpFormatter):
             kw = {"style": style, "emoji": self.config.text_emojis}
 
         kw.update(self.config.text_kwargs or {})
-
-        if self.config.text_markup == "markdown":
-            # Lazy load Markdown because it slows down rendering
-            from rich.markdown import Markdown
-
-            return Markdown(text, **kw)
-        elif self.config.text_markup == "rich":
-            return self.highlighter(Text.from_markup(text, **kw))
-        elif self.config.text_markup == "ansi":
-            return self.highlighter(Text.from_ansi(text, **kw))
-        else:
-            return self.highlighter(Text(text, **kw))
 
     def getvalue(self) -> str:
         if not self.export_console_as:
