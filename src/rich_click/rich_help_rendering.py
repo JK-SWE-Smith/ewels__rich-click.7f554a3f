@@ -638,9 +638,8 @@ def _get_parameter_help_required_short(
     return None
 
 
-def get_help_parameter(
-    param: Union[click.Argument, click.Option, RichParameter], ctx: RichContext, formatter: RichHelpFormatter
-) -> Columns:
+def get_help_parameter(param: Union[click.Argument, click.Option,
+    RichParameter], ctx: RichContext, formatter: RichHelpFormatter) -> Columns:
     """
     Build primary help text for a click option or argument.
     Returns the prose help text for an option or argument, rendered either
@@ -658,41 +657,22 @@ def get_help_parameter(
         Columns: A columns element with multiple styled objects (help, default, required)
 
     """
-    if TYPE_CHECKING:  # pragma: no cover
-        assert isinstance(param.name, str)
+    # Get help text, default, and required status for the parameter
+    help_text = _get_parameter_help(param, ctx, formatter)
+    default_text = _get_parameter_default(param, ctx, formatter)
+    required_text = _get_parameter_required(param, ctx, formatter)
 
-    section_callbacks: Dict["OptionHelpSectionType", Callable[..., Any]] = {
-        "help": _get_parameter_help,
-        "required": _get_parameter_required,
-        "envvar": _get_parameter_env_var,
-        "default": _get_parameter_default,
-        "metavar": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=True),
-        "metavar_short": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=False),
-        "range": lambda param, ctx, formatter: _get_parameter_range(param, ctx, formatter, mode="help"),
-        "deprecated": _get_parameter_deprecated,
-    }
+    # Combine all elements into a list
+    elements: List[RenderableType] = []
+    if help_text is not None:
+        elements.append(help_text)
+    if default_text is not None:
+        elements.append(default_text)
+    if required_text is not None:
+        elements.append(required_text)
 
-    sections: List[Optional[RenderableType]] = []
-    for sec in formatter.config.options_table_help_sections:
-        sections.append(section_callbacks[sec](param, ctx, formatter))
-
-    # Use Columns - this allows us to group different renderable types
-    # (Text, Markdown) onto a single line.
-    if formatter.config.text_markup == "markdown" or not all([isinstance(i, Text) or i is None for i in sections]):
-        return Columns([i for i in sections if i])
-    else:
-        # Weird but necessary--
-        # in order to keep things flush, the last column of the table must be of type Columns().
-        # (We are assuming here 'help' is always last, which is not necessarily the case of course.)
-        # In a 2.0 of rich-click we will try to do something nicer than this.
-        # But in 1.x all other solutions would be too breaking.
-        return Columns(
-            [
-                Text(" ", overflow="fold", style=formatter.config.style_option_help).join(
-                    [i for i in sections if i]  # type: ignore[misc]
-                )
-            ]
-        )
+    # Return as Columns, or empty Columns if no elements
+    return Columns(elements) if elements else Columns()
 
 
 def get_parameter_rich_table_row(
