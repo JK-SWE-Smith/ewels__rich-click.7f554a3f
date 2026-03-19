@@ -214,15 +214,8 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
             "expand": formatter.config.style_options_table_expand,
         }
         table = self._get_base_table(**t_styles)
-        rows = []
         for param in self.get_objects(command, ctx):
             from rich_click.rich_help_rendering import get_parameter_rich_table_row
-
-            cols = (
-                param.get_rich_table_row(ctx, formatter, self)
-                if isinstance(param, RichParameter)
-                else get_parameter_rich_table_row(param, ctx, formatter, self)  # type: ignore[arg-type]
-            )
 
             rows.append(cols)
 
