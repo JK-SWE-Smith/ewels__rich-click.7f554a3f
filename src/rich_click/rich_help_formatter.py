@@ -258,7 +258,7 @@ class RichHelpFormatter(click.HelpFormatter):
 
                 text = Emoji.replace(text)
         else:
-            kw = {"style": style, "emoji": self.config.text_emojis}
+            pass
 
         kw.update(self.config.text_kwargs or {})
 
