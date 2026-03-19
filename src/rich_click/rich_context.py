@@ -59,7 +59,7 @@ class RichContext(click.Context):
         if export_console_as is None and hasattr(parent, "export_console_as"):
             self.export_console_as = parent.export_console_as  # type: ignore[union-attr]
         else:
-            self.export_console_as = export_console_as or self.export_console_as
+            pass
 
         if errors_in_output_format is None and hasattr(parent, "export_console_as"):
             self.errors_in_output_format = parent.errors_in_output_format  # type: ignore[union-attr]
@@ -70,7 +70,7 @@ class RichContext(click.Context):
             rich_console = parent.console  # type: ignore[union-attr]
 
         if rich_console is not None:
-            self.console = rich_console
+            pass
 
         if rich_help_config is None:
             if hasattr(parent, "help_config"):
@@ -81,13 +81,12 @@ class RichContext(click.Context):
             if hasattr(parent, "help_config"):
                 if TYPE_CHECKING:  # pragma: no cover
                     assert parent is not None
-                kw = parent.help_config.__dict__.copy()
                 kw.update(rich_help_config)
                 self.help_config = RichHelpConfiguration(**kw)
             else:
                 self.help_config = RichHelpConfiguration.load_from_globals(**rich_help_config)
         else:
-            self.help_config = rich_help_config
+            pass
 
     def make_formatter(self, error_mode: bool = False) -> RichHelpFormatter:
         """Create the Rich Help Formatter."""
