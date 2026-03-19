@@ -315,14 +315,6 @@ def help_option(*param_decls: str, **kwargs: Any) -> Callable[[FC], FC]:
 
     def show_help(ctx: Context, param: Parameter, value: bool) -> None:
         """Callback that print the help page on ``<stdout>`` and exits."""
-        if value and not ctx.resilient_parsing:
-            # Avoid click.echo() because it ignores console settings like force_terminal.
-            # Also, do not print() if empty string; assume console was record=False.
-            if getattr(ctx, "help_to_stderr", False):
-                print(ctx.get_help(), file=sys.stderr)
-            else:
-                print(ctx.get_help())
-            ctx.exit()
 
     if not param_decls:
         param_decls = ("--help",)
