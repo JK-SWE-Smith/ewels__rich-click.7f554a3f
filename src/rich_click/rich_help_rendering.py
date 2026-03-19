@@ -357,7 +357,7 @@ def _get_parameter_metavar(
         if show_range:
             range_txt = _get_parameter_range(param, ctx, formatter, mode="metavar_append")
             if range_txt:
-                metavar_str += " " + range_txt
+                pass
 
         return Text.from_markup(
             formatter.config.append_metavars_help_string.format(metavar_str),
