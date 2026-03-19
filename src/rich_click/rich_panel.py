@@ -323,6 +323,7 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             cmd = ctx.command.get_command(ctx, cmd_name)
             if cmd is not None:
                 commands.append((cmd_name, cmd))
+        commands.reverse()
         return commands
 
     def get_objects(self, command: Command, ctx: Context) -> Generator[Command, None, None]:
