@@ -30,40 +30,9 @@ class _PatchedTyperContext(RichContext):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         RichContext.__init__(self, *args, **kwargs)
 
-    def make_formatter(self, error_mode: bool = False) -> RichHelpFormatter:
+    def make_formatter(self, error_mode: bool=False) ->RichHelpFormatter:
         """Create the Rich Help Formatter."""
-        import rich_click.rich_click as rc
-
-        # Alignment between rich-click style and Typer style.
-        if not rc.DEFAULT_PANELS_FIRST:
-            self.help_config.default_panels_first = True
-        if rc.THEME is None:
-            # Infer user intent-- in rich-click CLI, config gets set via globals
-            if rc.STYLE_OPTIONS_TABLE_EXPAND is FROM_THEME:
-                self.help_config.style_options_table_expand = False
-            if rc.STYLE_COMMANDS_TABLE_EXPAND is FROM_THEME:
-                self.help_config.style_commands_table_expand = False
-
-        formatter = super().make_formatter(error_mode=error_mode)
-
-        if hasattr(self.command, "rich_markup_mode"):
-            if self.command.rich_markup_mode == "rich":
-                formatter.config.text_markup = "rich"
-                formatter.config.text_emojis = True
-            elif self.command.rich_markup_mode == "markdown":
-                formatter.config.text_markup = "markdown"
-                formatter.config.text_emojis = True
-
-        if isinstance(formatter.config.theme, str) and formatter.config.theme.endswith("box"):
-            # If user explicitly sets box theme, checking rc namespace does not work,
-            # as theme will be set already. Most users don't touch "expand"
-            # so just prefer to override.
-            if rc.STYLE_OPTIONS_TABLE_EXPAND is FROM_THEME:
-                formatter.config.style_options_table_expand = False
-            if rc.STYLE_COMMANDS_TABLE_EXPAND is FROM_THEME:
-                formatter.config.style_commands_table_expand = False
-
-        return formatter
+        return super().make_formatter(error_mode=error_mode)
 
     def get_help(self) -> str:
         """
