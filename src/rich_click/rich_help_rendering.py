@@ -339,31 +339,43 @@ def _get_parameter_range(
     return None
 
 
-def _get_parameter_metavar(
-    param: Union[click.Argument, click.Option, RichParameter],
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-    append: bool = True,
-    show_range: bool = False,
-) -> Optional[Text]:
-    metavar_str = param.make_metavar() if CLICK_IS_BEFORE_VERSION_82 else param.make_metavar(ctx)  # type: ignore
+def _get_parameter_metavar(param: Union[click.Argument, click.Option,
+    RichParameter], ctx: RichContext, formatter: RichHelpFormatter, append:
+    bool=True, show_range: bool=False) ->Optional[Text]:
+    # Get the metavar string
+    metavar_str = param.make_metavar() if CLICK_IS_BEFORE_VERSION_82 else param.make_metavar(ctx)
+
+    if TYPE_CHECKING:  # pragma: no cover
+        assert isinstance(param.name, str)
+
     # Do it ourselves if this is a positional argument
-    if isinstance(param, Argument) and param.name is not None and re.match(rf"\[?{param.name.upper()}]?", metavar_str):
+    if isinstance(param, Argument) and re.match(rf"\[?{param.name.upper()}]?", metavar_str):
         metavar_str = param.type.name.upper()
-    # Attach metavar if param is a positional argument, or if it is a non boolean and non flag option
-    if isinstance(param, Argument) or (metavar_str != "BOOLEAN" and hasattr(param, "is_flag") and not param.is_flag):
-        metavar_str = metavar_str.replace("[", "").replace("]", "")
 
-        if show_range:
-            range_txt = _get_parameter_range(param, ctx, formatter, mode="metavar_append")
-            if range_txt:
-                metavar_str += " " + range_txt
+    # Attach metavar if param is a positional argument, or if it is a non-boolean and non flag option
+    if isinstance(param, Argument) or (metavar_str != "BOOLEAN" and not getattr(param, "is_flag", None)):
+        metavar = Text(metavar_str, style=formatter.config.style_metavar, overflow="fold")
 
-        return Text.from_markup(
-            formatter.config.append_metavars_help_string.format(metavar_str),
-            style=formatter.config.style_metavar_append if append else formatter.config.style_metavar,
-            overflow="fold",
-        )
+        # Append range if requested and available
+        if append and show_range:
+            range_str = _get_parameter_range(param, ctx, formatter, mode="metavar_append")
+            if range_str:
+                metavar.append(" " + range_str)
+
+        # Highlighter to make [ | ] and <> dim
+        class MetavarHighlighter(RegexHighlighter):
+            highlights = [
+                r"(^|\s)(?P<metavar_sep>(\[|<))",
+                r"(?P<metavar_sep>\|)",
+                r"(?P<metavar_sep>(\]|>)$)",
+            ]
+
+        if metavar.plain == "":
+            return None
+
+        metavar_highlighter = MetavarHighlighter()
+        return metavar_highlighter(metavar)
+
     return None
 
 
