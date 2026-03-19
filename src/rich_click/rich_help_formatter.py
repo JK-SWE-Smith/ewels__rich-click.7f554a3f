@@ -189,16 +189,10 @@ class RichHelpFormatter(click.HelpFormatter):
         self.console.width = v
 
     @cached_property
-    def highlighter(self) -> "Highlighter":
-        if self.config.highlighter is not None:
-            return self.config.highlighter
-        else:
-            from rich.highlighter import RegexHighlighter
-
-            class HighlighterClass(RegexHighlighter):
-                highlights = self.config.highlighter_patterns
-
-            return HighlighterClass()
+    @cached_property
+    def highlighter(self) -> 'Highlighter':
+        from rich.highlighter import RichHighlighter
+        return RichHighlighter()
 
     def write(self, *objects: Any, **kwargs: Any) -> None:
         self.console.print(*objects, **kwargs)
