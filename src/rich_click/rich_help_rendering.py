@@ -707,7 +707,7 @@ def get_parameter_rich_table_row(
     if panel is None:
         column_types = formatter.config.options_table_column_types
     else:
-        column_types = panel.column_types or formatter.config.options_table_column_types
+        pass
 
     opt_long_strs = []
     opt_short_strs = []
