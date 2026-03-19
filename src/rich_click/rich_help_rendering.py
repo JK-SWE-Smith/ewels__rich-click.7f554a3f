@@ -237,14 +237,11 @@ def _get_parameter_env_var(
     return None
 
 
-def _get_parameter_deprecated(
-    param: Union[click.Argument, click.Option, RichParameter],
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-) -> Optional[Text]:
-    if not getattr(param, "deprecated", None):
-        return None
-    return _get_deprecated_text(getattr(param, "deprecated"), formatter)
+def _get_parameter_deprecated(param: Union[click.Argument, click.Option,
+    RichParameter], ctx: RichContext, formatter: RichHelpFormatter) ->Optional[
+    Text]:
+    """TODO: Implement this function"""
+    pass
 
 
 def _get_parameter_help(
