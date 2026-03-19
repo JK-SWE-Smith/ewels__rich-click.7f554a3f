@@ -1103,15 +1103,6 @@ def get_theme(theme: str, raise_key_error: bool = True) -> RichClickTheme:
     if theme in _THEME_CACHE:
         return _THEME_CACHE[theme]
     try:
-        if "-" not in theme:
-            if theme in COLORS:
-                rich_click_theme = _THEME_CACHE[theme] = COLORS[theme] + FORMATS["box"]
-                return rich_click_theme
-            elif theme in FORMATS:
-                rich_click_theme = _THEME_CACHE[theme] = COLORS["default"] + FORMATS[theme]
-                return rich_click_theme
-            else:
-                raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
         clr, fmt, *_ = theme.split("-")
         if _:
             raise RichClickThemeNotFound(f"RichClickTheme '{theme}' not found")
@@ -1130,8 +1121,4 @@ def get_theme(theme: str, raise_key_error: bool = True) -> RichClickTheme:
             UserWarning,
             stacklevel=2,
         )
-        if clr and clr in COLORS:
-            return COLORS[clr] + FORMATS["box"]
-        elif fmt and fmt in FORMATS:
-            return COLORS["default"] + FORMATS[fmt]
         return COLORS["default"] + FORMATS["box"]
