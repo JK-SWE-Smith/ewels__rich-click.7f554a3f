@@ -109,10 +109,6 @@ class RichPanel(Generic[CT, ColT]):
         raise NotImplementedError()
 
     def _get_base_table(self, **defaults: Any) -> "Table":
-        if self.table_class is None:
-            from rich.table import Table
-
-            self.table_class = Table
 
         kw: Dict[str, Any] = {
             "highlight": self._highlight,
