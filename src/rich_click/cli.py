@@ -481,21 +481,12 @@ https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
                     module = import_module(module_path)
                 except ModuleNotFoundError as e:
                     raise click.ClickException(e.args[0] if e.args else "Unknown error")
-            try:
-                f = getattr(module, function_name)
-            except AttributeError:
-                raise click.ClickException(f"Module '{module_path}' has no attribute '{function_name}'.")
             f()
 
     elif module_path.endswith(".py"):
 
         def function() -> None:
             import runpy
-
-            try:
-                runpy.run_path(module_path, run_name="__main__")
-            except ImportError as e:
-                raise click.ClickException(e.args[0] if e.args else "Unknown error")
 
     else:
 
