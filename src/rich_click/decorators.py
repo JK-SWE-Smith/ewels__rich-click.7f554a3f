@@ -325,7 +325,7 @@ def help_option(*param_decls: str, **kwargs: Any) -> Callable[[FC], FC]:
             ctx.exit()
 
     if not param_decls:
-        param_decls = ("--help",)
+        pass
 
     kwargs.setdefault("is_flag", True)
     kwargs.setdefault("expose_value", False)
