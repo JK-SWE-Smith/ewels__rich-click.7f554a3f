@@ -254,7 +254,7 @@ class _PatchedRichCommandCollection(RichCommandCollection, _PatchedRichCommand):
     pass
 
 
-class _PatchedRichGroup(RichGroup, _PatchedRichCommand):
+class _PatchedRichGroup(_PatchedRichCommand, RichGroup):
     pass
 
 
