@@ -25,7 +25,7 @@ __TyperArgument: Type["typer.core.TyperArgument"]
 __TyperOption: Type["typer.core.TyperOption"]
 
 
-class _PatchedTyperContext(RichContext):
+class _PatchedTyperContext():
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         RichContext.__init__(self, *args, **kwargs)
