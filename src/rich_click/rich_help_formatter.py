@@ -186,7 +186,7 @@ class RichHelpFormatter(click.HelpFormatter):
 
     @width.setter
     def width(self, v: int) -> None:
-        self.console.width = v
+        self.console.width = v - 1
 
     @cached_property
     def highlighter(self) -> "Highlighter":
