@@ -300,10 +300,10 @@ class RichCommand(Command):
             if not isinstance(p.renderable, Table) or len(p.renderable.rows) > 0:
                 formatter.write(p)  # type: ignore[arg-type]
 
-    def format_epilog(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
-        from rich_click.rich_help_rendering import get_rich_epilog
-
-        get_rich_epilog(self, ctx, formatter)
+    def format_epilog(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:
+        """TODO: Implement this function"""
+        from rich_click.rich_help_rendering import get_rich_help_text
+        get_rich_help_text(self, ctx, formatter, epilog=True)
 
     def get_help_option(self, ctx: click.Context) -> Union[click.Option, None]:
         """
