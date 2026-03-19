@@ -331,7 +331,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             return
 
         commands_list = command.list_commands(ctx)
-        callback_names = {c.callback.__name__: c for c in command.commands.values() if c.callback is not None}
 
         for cmd_name in self.commands:
 
