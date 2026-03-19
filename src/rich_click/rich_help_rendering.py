@@ -630,11 +630,11 @@ def _get_parameter_required(
     return None
 
 
-def _get_parameter_help_required_short(
+def _get_parameter_required(
     param: Union[click.Argument, click.Option, RichParameter], ctx: RichContext, formatter: RichHelpFormatter
 ) -> Optional[Text]:
     if param.required:
-        return Text(formatter.config.required_short_string, style=formatter.config.style_required_short)
+        return Text.from_markup(formatter.config.required_long_string, style=formatter.config.style_required_long)
     return None
 
 
