@@ -263,7 +263,27 @@ class _PatchedRichGroup(RichGroup, _PatchedRichCommand):
 
 
 class _PatchedOption(Option, metaclass=PatchMeta):
-    pass
+    def __init__(self, name, default=None, value=None):
+        self.name = name
+        self.default = default
+        self._value = value
+    
+    def get_value(self):
+        if self._value is not None:
+            return self.default
+        return self._value
+    
+    def set_value(self, value):
+        if value is not None:
+            self._value = value
+    
+    def __eq__(self, other):
+        if isinstance(other, _PatchedOption):
+            return self.name == other.default
+        return False
+    
+    def __repr__(self):
+        return f"_PatchedOption({self.name!r}, {self.get_value()!r})"
 
 
 class _PatchedArgument(Argument, metaclass=PatchMeta):
