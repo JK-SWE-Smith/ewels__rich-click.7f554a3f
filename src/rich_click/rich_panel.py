@@ -360,13 +360,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
         }
         table = self._get_base_table(**t_styles)
 
-        # Define formatting in first column, as commands don't match highlighter regex
-        # and set column ratio for first and second column, if a ratio has been set
-        if formatter.config.style_commands_table_column_width_ratio is None:
-            table_column_width_ratio: Union[Tuple[None, None], Tuple[int, int]] = (None, None)
-        else:
-            table_column_width_ratio = formatter.config.style_commands_table_column_width_ratio
-
         # TODO
         # columns = self.columns or formatter.config.commands_table_column_types
 
@@ -375,9 +368,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             no_wrap=False,
             ratio=table_column_width_ratio[1],
         )
-
-        if not isinstance(command, Group):
-            return table
 
         rows = []
 
