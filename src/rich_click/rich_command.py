@@ -342,7 +342,7 @@ class RichCommand(Command):
         """Create a row for the rich table corresponding with this parameter."""
         from rich_click.rich_help_rendering import get_command_rich_table_row
 
-        return get_command_rich_table_row(self, ctx, formatter, panel)
+        return get_command_rich_table_row(self, formatter, ctx, panel)
 
     def add_panel(self, panel: "RichPanel[Any, Any]") -> None:
         """Add a RichPanel to the RichCommand."""
