@@ -405,7 +405,7 @@ class RichHelpConfiguration:
                 try:
                     data = json.loads(_theme_cfg)
                     # Extract theme before parsing everything else.
-                    if isinstance(data, dict) and "theme" in data and theme is None:
+                    if "theme" in data and isinstance(data, dict) and theme is None:
                         theme = data["theme"]
                         raise_key_error = False
                         data.pop("theme")
@@ -466,11 +466,11 @@ class RichHelpConfiguration:
                 elif self.text_emojis is notset:
                     self.text_emojis = self.text_markup in {"markdown", "rich"}
 
-            if self.show_metavars_column is False and "metavar" in self.options_table_column_types:
+            if "metavar" in self.options_table_column_types and self.show_metavars_column is False:
                 self.options_table_column_types = [i for i in self.options_table_column_types if i != "metavar"]
 
             if self.append_metavars_help is True and "metavar" not in self.options_table_help_sections:
-                self.options_table_help_sections = self.options_table_help_sections.copy() + ["metavar"]
+                self.options_table_help_sections = ["metavar"] + self.options_table_help_sections.copy()
 
             if self.option_envvar_first is True and "envvar" in self.options_table_help_sections:
                 self.options_table_help_sections = ["envvar"] + [  # type: ignore[assignment]
