@@ -377,14 +377,6 @@ def _get_parameter_help_metavar_col(
     metavar = Text(style=formatter.config.style_metavar, overflow="fold")
     metavar_str = param.make_metavar() if CLICK_IS_BEFORE_VERSION_82 else param.make_metavar(ctx)  # type: ignore
 
-    if TYPE_CHECKING:  # pragma: no cover
-        assert isinstance(param.name, str)
-        assert isinstance(param, Option)
-
-    # Do it ourselves if this is a positional argument
-    if isinstance(param, Argument) and re.match(rf"\[?{param.name.upper()}]?", metavar_str):
-        metavar_str = param.type.name.upper()
-
     # Attach metavar if param is a positional argument, or if it is a non-boolean and non flag option
     if isinstance(param, Argument) or (metavar_str != "BOOLEAN" and not getattr(param, "is_flag", None)):
         metavar.append(metavar_str)
