@@ -376,10 +376,6 @@ class RichHelpConfiguration:
         When building from globals, all fields are treated as having been set by the user,
         meaning they will overwrite other fields when "merged".
         """
-        if module is None:
-            import rich_click.rich_click as rc
-
-            module = rc
         kw = {}
         for k, v in cls.__dataclass_fields__.items():
             if v.init:
@@ -387,7 +383,6 @@ class RichHelpConfiguration:
                     kw[k] = getattr(module, k.upper())
 
         kw.update(extra)
-        inst = cls(**kw)
         return inst
 
     def apply_theme(self, force_default: bool = False) -> None:
