@@ -1004,7 +1004,6 @@ def get_rich_epilog(
             epilog = self.epilog
         else:
             epilog = "\n".join([x.replace("\n", " ").strip() for x in lines])  # type: ignore[assignment]
-            epilog = formatter.rich_text(epilog, formatter.config.style_epilog_text)  # type: ignore[assignment]
         formatter.write(
             Padding(
                 Align(epilog, pad=False), formatter.config.padding_epilog, style=formatter.config.style_padding_epilog
