@@ -695,113 +695,29 @@ def get_help_parameter(
         )
 
 
-def get_parameter_rich_table_row(
-    param: Union[click.Argument, click.Option, RichParameter],
-    ctx: RichContext,
-    formatter: RichHelpFormatter,
-    panel: Optional["RichOptionPanel"],
-) -> RichPanelRow:
+def get_parameter_rich_table_row(param: Union[click.Argument, click.Option,
+    RichParameter], ctx: RichContext, formatter: RichHelpFormatter, panel:
+    Optional['RichOptionPanel']) ->RichPanelRow:
     """Create a row for the rich table corresponding with this parameter."""
-    # Short and long form
     column_types: List["OptionColumnType"]
     if panel is None:
         column_types = formatter.config.options_table_column_types
     else:
         column_types = panel.column_types or formatter.config.options_table_column_types
 
-    opt_long_strs = []
-    opt_short_strs = []
-    for idx, opt in enumerate(param.opts):
-        opt_str = opt
-        secondary = None
-        try:
-            secondary = param.secondary_opts[idx]
-        except IndexError:
-            pass
-
-        if isinstance(param, Argument):
-            opt_long_strs.append(Text.from_markup(opt_str.upper(), style=formatter.config.style_option))
-        elif "--" in opt:
-            if secondary:
-                opt_long_strs.append(
-                    Text("/", style=formatter.config.style_option_help).join(
-                        [
-                            Text(opt_str, style=formatter.config.style_option),
-                            Text(
-                                secondary,
-                                style=(
-                                    formatter.config.style_option_negative
-                                    if formatter.config.style_option_negative is not None
-                                    else formatter.config.style_option
-                                ),
-                            ),
-                        ]
-                    )
-                )
-            else:
-                opt_long_strs.append(Text.from_markup(opt_str, style=formatter.config.style_option))
-        else:
-            if secondary:
-                opt_short_strs.append(
-                    Text("/", style=formatter.config.style_option_help).join(
-                        [
-                            Text(opt_str, style=formatter.config.style_option),
-                            Text(
-                                secondary,
-                                style=(
-                                    formatter.config.style_option_negative
-                                    if formatter.config.style_option_negative is not None
-                                    else formatter.config.style_option
-                                ),
-                            ),
-                        ]
-                    )
-                )
-            else:
-                opt_short_strs.append(Text.from_markup(opt_str, style=formatter.config.style_option))
-
-    if TYPE_CHECKING:  # pragma: no cover
-        assert isinstance(param.name, str)
-        assert isinstance(param, Option)
-
-    _primary, _secondary, _long, _short, _all = _get_parameter_help_opt(param, ctx, formatter)
-
-    _metavar_padded = None
-    if any(i in column_types for i in ["opt_all_metavar", "opt_long_metavar"]):
-        _metavar_padded = _get_parameter_metavar(param, ctx, formatter, append=False, show_range=False)
-
-    def _opt_all_metavar() -> Optional[RenderableType]:
-        if _metavar_padded is None:
-            return _all
-        if _all is None:
-            return _metavar_padded
-        return Text(" ", style=formatter.config.style_option_help).join([_all, _metavar_padded])
-
-    def _opt_long_metavar() -> Optional[RenderableType]:
-        if _metavar_padded is None:
-            return _long
-        if _long is None:
-            return _metavar_padded
-        return Text(" ", style=formatter.config.style_option_help).join([_long, _metavar_padded])
-
     column_callbacks: Dict["OptionColumnType", Callable[..., Any]] = {
-        "required": _get_parameter_help_required_short,
-        "opt_long": lambda *args, **kwargs: _long,
-        "opt_short": lambda *args, **kwargs: _short,
-        "opt_primary": lambda *args, **kwargs: _primary,
-        "opt_secondary": lambda *args, **kwargs: _secondary,
-        "opt_all": lambda *args, **kwargs: _all,
-        "metavar": _get_parameter_help_metavar_col,
-        "metavar_short": lambda *args, **kwargs: _get_parameter_help_metavar_col(*args, **kwargs, show_range=False),  # type: ignore[misc]
-        "opt_all_metavar": lambda *args, **kwargs: _opt_all_metavar(),
-        "opt_long_metavar": lambda *args, **kwargs: _opt_long_metavar(),
-        "help": lambda *args, **kwargs: (
-            param.get_rich_help(ctx, formatter)
-            if isinstance(param, RichParameter)
-            else get_help_parameter(param, ctx, formatter)
-        ),
-        # "default": lambda *args, **kwargs: None,
-        # "envvar": lambda *args, **kwargs: None,
+        "option": lambda param, ctx, formatter: _get_parameter_help_opt(param, ctx, formatter)[4],
+        "option_primary": lambda param, ctx, formatter: _get_parameter_help_opt(param, ctx, formatter)[0],
+        "option_secondary": lambda param, ctx, formatter: _get_parameter_help_opt(param, ctx, formatter)[1],
+        "option_long": lambda param, ctx, formatter: _get_parameter_help_opt(param, ctx, formatter)[2],
+        "option_short": lambda param, ctx, formatter: _get_parameter_help_opt(param, ctx, formatter)[3],
+        "metavar": lambda param, ctx, formatter: _get_parameter_help_metavar_col(param, ctx, formatter),
+        "help": get_help_parameter,
+        "default": lambda param, ctx, formatter: _get_parameter_default(param, ctx, formatter),
+        "required": lambda param, ctx, formatter: _get_parameter_help_required_short(param, ctx, formatter),
+        "envvar": lambda param, ctx, formatter: _get_parameter_env_var(param, ctx, formatter),
+        "range": lambda param, ctx, formatter: _get_parameter_range(param, ctx, formatter, mode="help"),
+        "deprecated": lambda param, ctx, formatter: _get_parameter_deprecated(param, ctx, formatter),
     }
 
     cols: RichPanelRow = []
