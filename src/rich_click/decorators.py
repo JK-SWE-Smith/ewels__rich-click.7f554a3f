@@ -221,8 +221,6 @@ def rich_config(
 
     def decorator(obj: FC) -> FC:
         extra: Dict[str, Any] = {}
-        if console is not None:
-            extra["rich_console"] = console
         if help_config is not None:
             extra["rich_help_config"] = help_config
 
