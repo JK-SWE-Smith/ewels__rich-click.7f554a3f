@@ -175,96 +175,17 @@ class RichCommand(Command):
         **extra: Any,
     ) -> Any: ...
 
-    def main(
-        self,
-        args: Optional[Sequence[str]] = None,
-        prog_name: Optional[str] = None,
-        complete_var: Optional[str] = None,
-        standalone_mode: bool = True,
-        windows_expand_args: bool = True,
-        **extra: Any,
-    ) -> Any:
-        # It's not feasible to use super().main() in this context and retain exact parity in behavior.
-        # The reason why is explained in a comment in click's source code in the "except Exit as e" block.
-
-        if args is None:
-            args = sys.argv[1:]
-
-            if os.name == "nt" and windows_expand_args:
-                from click.utils import _expand_args
-
-                args = _expand_args(args)
-        else:
-            args = list(args)
-
-        if TYPE_CHECKING:  # pragma: no cover
-            assert args is not None
-
-        if prog_name is None:
-            from click.utils import _detect_program_name
-
-            prog_name = _detect_program_name()
-
-        # Process shell completion requests and exit early.
-        self._main_shell_completion(extra, prog_name, complete_var)
-
-        ctx = None
-
-        try:
-            try:
-                with self.make_context(prog_name, args, **extra) as ctx:
-                    rv = self.invoke(ctx)
-                    if not standalone_mode:
-                        return rv
-                    # it's not safe to `ctx.exit(rv)` here!
-                    # note that `rv` may actually contain data like "1" which
-                    # has obvious effects
-                    # more subtle case: `rv=[None, None]` can come out of
-                    # chained commands which all returned `None` -- so it's not
-                    # even always obvious that `rv` indicates success/failure
-                    # by its truthiness/falsiness
-                    ctx.exit()
-            except (EOFError, KeyboardInterrupt):
-                click.echo(file=sys.stderr)
-                raise click.exceptions.Abort() from None
-            except click.exceptions.ClickException as e:
-                from rich_click._compat_click import CLICK_IS_BEFORE_VERSION_82
-
-                if not CLICK_IS_BEFORE_VERSION_82:
-                    # `except click.exceptions.NoArgsIsHelpError as e:` breaks for click<8.2.
-                    if isinstance(e, click.exceptions.NoArgsIsHelpError):  #
-                        print(e.message)
-                        sys.exit(e.exit_code)
-                if not standalone_mode:
-                    raise
-                formatter = self._error_formatter()
-                formatter.write_error(e)
-                print(formatter.getvalue(), file=sys.stderr, end="")
-                sys.exit(e.exit_code)
-            except OSError as e:
-                if e.errno == errno.EPIPE:
-                    sys.stdout = cast(TextIO, PacifyFlushWrapper(sys.stdout))
-                    sys.stderr = cast(TextIO, PacifyFlushWrapper(sys.stderr))
-                    sys.exit(1)
-                else:
-                    raise
-        except click.exceptions.Exit as e:
-            if standalone_mode:
-                sys.exit(e.exit_code)
-            else:
-                return e.exit_code
-        except click.exceptions.Abort:
-            if not standalone_mode:
-                raise
-            try:
-                formatter = self._error_formatter()
-            except Exception:
-                click.echo("Aborted!", file=sys.stderr)
-            else:
-                formatter.write_abort()
-                print(formatter.getvalue(), file=sys.stderr, end="")
-            finally:
-                sys.exit(1)
+    def main(self, args: Optional[Sequence[str]]=None, prog_name: Optional[str]
+        =None, complete_var: Optional[str]=None, standalone_mode: bool=True,
+        windows_expand_args: bool=True, **extra: Any) -> Any:
+        return super().main(
+            args=args,
+            prog_name=prog_name,
+            complete_var=complete_var,
+            standalone_mode=standalone_mode,
+            windows_expand_args=windows_expand_args,
+            **extra
+        )
 
     # Mypy complains about Liskov substitution principle violations.
     # We opt to ignore mypy here.
