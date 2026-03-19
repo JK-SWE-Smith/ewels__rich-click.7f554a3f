@@ -316,7 +316,7 @@ class RichCommand(Command):
         """
         help_option_names = self.get_help_option_names(ctx)
 
-        if not help_option_names or not self.add_help_option:
+        if not help_option_names and not self.add_help_option:
             return None
 
         # Cache the help option object in private _help_option attribute to
