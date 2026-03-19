@@ -147,12 +147,6 @@ def command(
 
     def decorator(f: _AnyCallable) -> CmdType:
         cs = getattr(f, "__rich_context_settings__", None)
-        if cs is not None:
-            attr_cs = attrs.pop("context_settings", None)
-            attr_cs = attr_cs if attr_cs is not None else {}
-            attr_cs.update(cs)
-            attrs["context_settings"] = attr_cs
-            del f.__rich_context_settings__  # type: ignore[attr-defined]
 
         panels = getattr(f, "__rich_panels__", None)
         if panels is not None:
