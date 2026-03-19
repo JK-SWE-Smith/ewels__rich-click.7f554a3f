@@ -275,63 +275,17 @@ class RichHelpFormatter(click.HelpFormatter):
             return self.highlighter(Text(text, **kw))
 
     def getvalue(self) -> str:
-        if not self.export_console_as:
-            from rich.console import COLOR_SYSTEMS
-            from rich.segment import Segment
-
-            if self.console.legacy_windows:
-                # Handle legacy windows
-                import colorama  # type: ignore[import-untyped]
-
-                colorama.init()
-
-            if self.console.no_color:
-                res = "".join(
-                    (
-                        style.render(
-                            text,
-                            color_system=(
-                                COLOR_SYSTEMS.get(self.console.color_system) if self.console.color_system else None
-                            ),
-                        )
-                        if style
-                        else text
-                    )
-                    for text, style, _ in Segment.remove_color(self.console._record_buffer)
-                )
-            else:
-                res = "".join(
-                    (
-                        style.render(
-                            text,
-                            color_system=(
-                                COLOR_SYSTEMS.get(self.console.color_system) if self.console.color_system else None
-                            ),
-                        )
-                        if style
-                        else text
-                    )
-                    for text, style, _ in self.console._record_buffer
-                )
-            return res
-        elif self.console.record:
-            kw = self.export_kwargs.copy()
-            kw.setdefault("clear", False)
-            if self.export_console_as == "text" or self.export_console_as is None:
-                res = self.console.export_text(**kw)
-            elif self.export_console_as == "html":
-                kw.setdefault("inline_styles", True)
-                res = self.console.export_html(**kw)
-            elif self.export_console_as == "svg":
-                kw.setdefault("title", " ".join(sys.argv))
-                res = self.console.export_svg(**kw)
-            else:
-                raise ValueError(
-                    "Invalid value for `export_console_as`." " Must be one of 'text', 'html', 'svg', or None."
-                )
-            return res
+        """Get the console output, optionally exported in a specific format."""
+        if self.export_console_as is None:
+            return self.console.export_text()
+        elif self.export_console_as == "html":
+            return self.console.export_html(**self.export_kwargs)
+        elif self.export_console_as == "svg":
+            return self.console.export_svg(**self.export_kwargs)
+        elif self.export_console_as == "text":
+            return self.console.export_text(**self.export_kwargs)
         else:
-            return super().getvalue()
+            return self.console.export_text()
 
     def indent(self) -> None:
         import warnings
