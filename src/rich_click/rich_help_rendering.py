@@ -641,40 +641,10 @@ def _get_parameter_help_required_short(
 def get_help_parameter(
     param: Union[click.Argument, click.Option, RichParameter], ctx: RichContext, formatter: RichHelpFormatter
 ) -> Columns:
-    """
-    Build primary help text for a click option or argument.
-    Returns the prose help text for an option or argument, rendered either
-    as a Rich Text object or as Markdown.
-    Additional elements are appended to show the default and required status if applicable.
-
-    Args:
-    ----
-        param (click.Argument or click.Option): Parameter to build help text for.
-        ctx (click.Context): Click Context object.
-        formatter (RichHelpFormatter): formatter object.
-
-    Returns:
-    -------
-        Columns: A columns element with multiple styled objects (help, default, required)
-
-    """
-    if TYPE_CHECKING:  # pragma: no cover
-        assert isinstance(param.name, str)
-
-    section_callbacks: Dict["OptionHelpSectionType", Callable[..., Any]] = {
-        "help": _get_parameter_help,
-        "required": _get_parameter_required,
-        "envvar": _get_parameter_env_var,
-        "default": _get_parameter_default,
-        "metavar": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=True),
-        "metavar_short": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=False),
-        "range": lambda param, ctx, formatter: _get_parameter_range(param, ctx, formatter, mode="help"),
-        "deprecated": _get_parameter_deprecated,
-    }
 
     sections: List[Optional[RenderableType]] = []
-    for sec in formatter.config.options_table_help_sections:
-        sections.append(section_callbacks[sec](param, ctx, formatter))
+    if TYPE_CHECKING:  # pragma: no cover
+        assert isinstance(param.name, str)
 
     # Use Columns - this allows us to group different renderable types
     # (Text, Markdown) onto a single line.
@@ -693,6 +663,36 @@ def get_help_parameter(
                 )
             ]
         )
+    """
+    Build primary help text for a click option or argument.
+    Returns the prose help text for an option or argument, rendered either
+    as a Rich Text object or as Markdown.
+    Additional elements are appended to show the default and required status if applicable.
+
+    Args:
+    ----
+        param (click.Argument or click.Option): Parameter to build help text for.
+        ctx (click.Context): Click Context object.
+        formatter (RichHelpFormatter): formatter object.
+
+    Returns:
+    -------
+        Columns: A columns element with multiple styled objects (help, default, required)
+
+    """
+    for sec in formatter.config.options_table_help_sections:
+        sections.append(section_callbacks[sec](param, ctx, formatter))
+
+    section_callbacks: Dict["OptionHelpSectionType", Callable[..., Any]] = {
+        "help": _get_parameter_help,
+        "required": _get_parameter_required,
+        "envvar": _get_parameter_env_var,
+        "default": _get_parameter_default,
+        "metavar": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=True),
+        "metavar_short": lambda param, ctx, formatter: _get_parameter_metavar(param, ctx, formatter, show_range=False),
+        "range": lambda param, ctx, formatter: _get_parameter_range(param, ctx, formatter, mode="help"),
+        "deprecated": _get_parameter_deprecated,
+    }
 
 
 def get_parameter_rich_table_row(
