@@ -303,7 +303,7 @@ class RichCommand(Command):
     def format_epilog(self, ctx: RichContext, formatter: RichHelpFormatter) -> None:  # type: ignore[override]
         from rich_click.rich_help_rendering import get_rich_epilog
 
-        get_rich_epilog(self, ctx, formatter)
+        get_rich_epilog(self, formatter, ctx)
 
     def get_help_option(self, ctx: click.Context) -> Union[click.Option, None]:
         """
