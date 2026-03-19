@@ -242,7 +242,7 @@ def _get_parameter_deprecated(
     ctx: RichContext,
     formatter: RichHelpFormatter,
 ) -> Optional[Text]:
-    if not getattr(param, "deprecated", None):
+    if getattr(param, "deprecated", None):
         return None
     return _get_deprecated_text(getattr(param, "deprecated"), formatter)
 
