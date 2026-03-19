@@ -557,18 +557,19 @@ class RichGroup(RichCommand, Group):
         if aliases or panel:
             self._handle_extras_add_command(cmd, name=name, aliases=aliases, panel=panel)
 
-    def add_command_to_panel(
-        self,
-        command: click.Command,
-        panel_name: Union[str, Iterable[str]],
-    ) -> None:
-        if not command.name:
-            return
-        self._panel_command_mapping.setdefault(command.name, [])
+    def add_command_to_panel(self, command: click.Command, panel_name: Union[str, Iterable[str]]) -> None:
+        """Add a command to a panel."""
+        # Convert single string to list for uniform processing
         if isinstance(panel_name, str):
-            self._panel_command_mapping[command.name].append(panel_name)
+            panel_names = [panel_name]
         else:
-            self._panel_command_mapping[command.name].extend(panel_name)
+            panel_names = list(panel_name)
+
+        for name in panel_names:
+            if name not in self._panel_command_mapping:
+                self._panel_command_mapping[name] = []
+            if command.name is not None and command.name not in self._panel_command_mapping[name]:
+                self._panel_command_mapping[name].append(command.name)
 
 
 RichMultiCommand = RichGroup
