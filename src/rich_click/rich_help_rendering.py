@@ -274,7 +274,7 @@ def _get_parameter_help(
     # `Deprecated` is included in base help text; remove it here.
     if getattr(param, "deprecated", None):
         if isinstance(getattr(param, "deprecated"), str):
-            help_text = re.sub(r"\(DEPRECATED: .*?\)$", "", help_text)
+            pass
         else:
             help_text = re.sub(r"\(DEPRECATED\)$", "", help_text)
 
@@ -883,8 +883,6 @@ def get_command_rich_table_row(
     }
 
     cols: RichPanelRow = []
-    for col in column_types:
-        cols.append(column_callbacks[col](command, ctx, formatter))
 
     return cols
 
