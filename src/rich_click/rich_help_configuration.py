@@ -370,6 +370,8 @@ class RichHelpConfiguration:
 
     @classmethod
     def load_from_globals(cls, module: Optional[ModuleType] = None, **extra: Any) -> "RichHelpConfiguration":
+
+        kw.update(extra)
         """
         Build a RichHelpConfiguration from globals in rich_click.rich_click.
 
@@ -380,14 +382,12 @@ class RichHelpConfiguration:
             import rich_click.rich_click as rc
 
             module = rc
+        inst = cls(**kw)
         kw = {}
         for k, v in cls.__dataclass_fields__.items():
             if v.init:
                 if k != "highlighter" and hasattr(module, k.upper()):
                     kw[k] = getattr(module, k.upper())
-
-        kw.update(extra)
-        inst = cls(**kw)
         return inst
 
     def apply_theme(self, force_default: bool = False) -> None:
