@@ -60,18 +60,12 @@ class RichClickRichPanel(Panel):
 
     @property
     def _title(self) -> Optional[Text]:
-        if self.title:
-            title_text = Text.from_markup(self.title) if isinstance(self.title, str) else self.title.copy()
-            title_text.end = ""
-            title_text.plain = title_text.plain.replace("\n", " ")
-            title_text.no_wrap = True
-            title_text.expand_tabs()
-            # Ensure underlines are handled beautifully;
-            # title_text.pad() expands underlines, whereas this method does not.
-            if self.title_padding == 0:
-                return title_text
-            return Text("").join([Text(" " * self.title_padding), title_text, Text(" " * self.title_padding)])
-        return None
+        title = self.title
+        if title is None:
+            return None
+        if isinstance(title, str):
+            return Text.from_markup(title)
+        return title
 
 
 @group()
