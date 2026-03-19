@@ -214,27 +214,24 @@ def _get_parameter_env_var(
     ctx: RichContext,
     formatter: RichHelpFormatter,
 ) -> Optional[Text]:
-    if not getattr(param, "show_envvar", None):
+    """Get the environment variable for a parameter, if it has one."""
+    envvar = getattr(param, "envvar", None)
+    if not envvar:
         return None
 
-    envvar = getattr(param, "envvar", None)
+    # Handle case where envvar might be a list (multiple envvars)
+    if isinstance(envvar, (list, tuple)):
+        envvar_str = ", ".join(str(e) for e in envvar)
+    else:
+        envvar_str = str(envvar)
 
-    # https://github.com/pallets/click/blob/0aec1168ac591e159baf6f61026d6ae322c53aaf/src/click/core.py#L2720-L2726
-    if envvar is None:
-        if (
-            getattr(param, "allow_from_autoenv", None)
-            and getattr(ctx, "auto_envvar_prefix", None) is not None
-            and param.name is not None
-        ):
-            envvar = f"{ctx.auto_envvar_prefix}_{param.name.upper()}"
-    if envvar is not None:
-        envvar = ", ".join(envvar) if isinstance(envvar, list) else envvar
-
-    if envvar is not None:
-        return Text.from_markup(
-            formatter.config.envvar_string.format(envvar), style=formatter.config.style_option_envvar
-        )
-    return None
+    # Format using the formatter's configuration
+    # The envvar_string format typically looks like "[ENV: {0}]" or similar
+    envvar_formatted = formatter.config.envvar_string.format(envvar_str)
+    return Text.from_markup(
+        envvar_formatted,
+        style=formatter.config.style_option_envvar,
+    )
 
 
 def _get_parameter_deprecated(
