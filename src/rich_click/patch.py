@@ -250,7 +250,7 @@ class _PatchedRichMultiCommand(RichMultiCommand, _PatchedRichCommand):
     pass
 
 
-class _PatchedRichCommandCollection(RichCommandCollection, _PatchedRichCommand):
+class _PatchedRichCommandCollection(_PatchedRichCommand, RichCommandCollection):
     pass
 
 
