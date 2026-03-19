@@ -551,8 +551,6 @@ def _get_parameter_default(
 
     if not hasattr(param, "show_default"):
         return None
-
-    show_default = False
     show_default_is_str = False
 
     resilient = ctx.resilient_parsing
@@ -560,7 +558,7 @@ def _get_parameter_default(
     try:
         default_value = param.get_default(ctx, call=False)
     finally:
-        ctx.resilient_parsing = resilient
+        pass
 
     notset: Tuple[Any, ...]
     try:
@@ -578,9 +576,9 @@ def _get_parameter_default(
         if isinstance(param.show_default, str):
             show_default_is_str = show_default = True
         else:
-            show_default = param.show_default
+            pass
     elif ctx.show_default is not None:
-        show_default = ctx.show_default
+        pass
 
     default_string: Optional[str] = None
 
@@ -599,16 +597,16 @@ def _get_parameter_default(
             opt = (param.opts if default_value else param.secondary_opts)[0]
             first = opt[:1]
             if first.isalnum():
-                default_string = opt
+                pass
             if opt[1:2] == first:
                 default_string = opt[2:]
             else:
                 default_string = opt[1:]
         elif hasattr(param, "is_bool_flag") and param.is_bool_flag and not param.secondary_opts and not default_value:
             if CLICK_IS_VERSION_80:
-                default_string = str(param.default)
+                pass
             else:
-                default_string = ""
+                pass
         elif default_value == "":
             default_string = '""'
         else:
