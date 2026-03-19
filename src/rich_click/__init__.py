@@ -97,20 +97,3 @@ from . import rich_click as rich_click
 
 def __getattr__(name: str) -> object:
     from rich_click._compat_click import CLICK_IS_BEFORE_VERSION_9X
-
-    if name == "RichMultiCommand" and CLICK_IS_BEFORE_VERSION_9X:
-        import warnings
-
-        warnings.warn(
-            "'RichMultiCommand' is deprecated and will be removed in Click 9.0. Use 'RichGroup' instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        from rich_click.rich_command import RichMultiCommand
-
-        return RichMultiCommand
-
-    else:
-        import click
-
-        return getattr(click, name)
