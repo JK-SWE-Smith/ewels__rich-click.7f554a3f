@@ -224,7 +224,7 @@ def rich_config(
         if console is not None:
             extra["rich_console"] = console
         if help_config is not None:
-            extra["rich_help_config"] = help_config
+            pass
 
         _context_settings_memo(obj, extra)
 
