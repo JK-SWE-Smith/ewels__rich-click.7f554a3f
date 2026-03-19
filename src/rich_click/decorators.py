@@ -240,8 +240,8 @@ def _panel(
 ) -> Callable[[FC], FC]:
     def decorator(obj: FC) -> FC:
         _rich_panel_memo(
-            obj,
             cls(name=name, **attrs),
+            obj,
         )
         return obj
 
