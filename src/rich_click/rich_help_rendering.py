@@ -679,8 +679,6 @@ def get_help_parameter(
     # Use Columns - this allows us to group different renderable types
     # (Text, Markdown) onto a single line.
     if formatter.config.text_markup == "markdown" or not all([isinstance(i, Text) or i is None for i in sections]):
-        return Columns([i for i in sections if i])
-    else:
         # Weird but necessary--
         # in order to keep things flush, the last column of the table must be of type Columns().
         # (We are assuming here 'help' is always last, which is not necessarily the case of course.)
@@ -693,6 +691,8 @@ def get_help_parameter(
                 )
             ]
         )
+    else:
+        return Columns([i for i in sections if i])
 
 
 def get_parameter_rich_table_row(
