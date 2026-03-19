@@ -43,24 +43,16 @@ GroupType = TypeVar("GroupType", OptionGroupDict, CommandGroupDict)
 
 class RichPanel(Generic[CT, ColT]):
     """RichPanel base class."""
-
-    panel_class: Optional[Type["Panel"]] = None
-    table_class: Optional[Type["Table"]] = None
+    panel_class: Optional[Type['Panel']] = None
+    table_class: Optional[Type['Table']] = None
     _highlight: ClassVar[bool] = False
     _object_attr: ClassVar[str] = NotImplemented
 
-    def __init__(
-        self,
-        name: str,
-        *,
-        help: Optional[str] = None,
-        help_style: Optional["StyleType"] = None,
-        table_styles: Optional[Dict[str, Any]] = None,
-        panel_styles: Optional[Dict[str, Any]] = None,
-        column_types: Optional[List[ColT]] = None,
-        inline_help_in_title: Optional[bool] = None,
-        title_style: Optional["StyleType"] = None,
-    ) -> None:
+    def __init__(self, name: str, *, help: Optional[str]=None, help_style:
+        Optional['StyleType']=None, table_styles: Optional[Dict[str, Any]]=
+        None, panel_styles: Optional[Dict[str, Any]]=None, column_types:
+        Optional[List[ColT]]=None, inline_help_in_title: Optional[bool]=
+        None, title_style: Optional['StyleType']=None) ->None:
         """Initialize a RichPanel."""
         self.name = name
         self.help = help
@@ -70,96 +62,122 @@ class RichPanel(Generic[CT, ColT]):
         self.column_types = column_types
         self.inline_help_in_title = inline_help_in_title
         self.title_style = title_style
+        self._objects: List[str] = []
 
     @property
-    def objects(self) -> List[str]:
-        if self._object_attr is NotImplemented:
-            raise NotImplementedError()
-        return getattr(self, self._object_attr)  # type: ignore[no-any-return]
+    def objects(self) ->List[str]:
+        """List the object names assigned to the panel."""
+        return self._objects
 
-    def add_object(self, o: str) -> None:
-        if self._object_attr is NotImplemented:
-            raise NotImplementedError()
-        getattr(self, self._object_attr).append(o)
+    def add_object(self, o: str) ->None:
+        """Add an object to the panel."""
+        self._objects.append(o)
 
-    def get_box(self, box: Optional[Union[str, "Box"]]) -> Optional["Box"]:
+    def get_box(self, box: Optional[Union[str, 'Box']]) ->Optional['Box']:
+        """Get a Box instance from a string or Box."""
         if box is None:
             return None
-        from rich_click.rich_box import get_box
+        if isinstance(box, str):
+            from rich.box import Box
+            return Box(box)
+        return box
 
-        return get_box(box)
-
-    def to_info_dict(self, ctx: Context) -> Dict[str, Any]:
-        if self._object_attr is NotImplemented:
-            raise NotImplementedError()
+    def to_info_dict(self, ctx: Context) ->Dict[str, Any]:
+        """Return a dictionary with information about the panel."""
         return {
             "name": self.name,
-            "type": self.__class__.__name__,
             "help": self.help,
-            self._object_attr: [i.name for i in self.get_objects(ctx.command, ctx)],
+            "objects": self.objects,
+            "object_attr": self._object_attr,
         }
 
     @classmethod
-    def list_all_objects(cls, ctx: Context) -> List[Tuple[str, CT]]:
+    def list_all_objects(cls, ctx: Context) ->List[Tuple[str, CT]]:
         """List all objects of the command that this panel type works with."""
-        raise NotImplementedError()
+        return []
 
-    def get_objects(self, command: Command, ctx: Context) -> Generator[CT, None, None]:
+    def get_objects(self, command: Command, ctx: Context) ->Generator[CT,
+        None, None]:
         """List the proper names assigned to the panel."""
-        raise NotImplementedError()
+        return
+        yield  # Ensures this is a generator
 
-    def _get_base_table(self, **defaults: Any) -> "Table":
-        if self.table_class is None:
-            from rich.table import Table
+    def _get_base_table(self, **defaults: Any) ->'Table':
+        """Create a base table with default styles."""
+        from rich.table import Table
 
-            self.table_class = Table
+        table = self.table_class() if self.table_class else Table()
+        
+        # Apply default styles
+        show_lines = defaults.get("show_lines", False)
+        leading = defaults.get("leading", 0)
+        box = defaults.get("box")
+        border_style = defaults.get("border_style")
+        row_styles = defaults.get("row_styles")
+        pad_edge = defaults.get("pad_edge", True)
+        padding = defaults.get("padding", (0, 1))
+        expand = defaults.get("expand", False)
 
-        kw: Dict[str, Any] = {
-            "highlight": self._highlight,
-            "show_header": False,
-        }
+        table.show_lines = show_lines
+        table.leading = leading
+        if box is not None:
+            table.box = self.get_box(box)
+        if border_style is not None:
+            table.border_style = border_style
+        if row_styles is not None:
+            table.row_styles = row_styles
+        table.pad_edge = pad_edge
+        table.padding = padding
+        table.expand = expand
 
-        kw.update(defaults)
-        kw.update(self.table_styles)
-        if "box" in kw and kw["box"] is not None:
-            kw["box"] = self.get_box(kw.pop("box", None))
-        return self.table_class(**kw)
+        return table
 
-    def get_table(
-        self,
-        command: "RichCommand",
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-    ) -> "Table":
-        raise NotImplementedError()
+    def get_table(self, command: 'RichCommand', ctx: 'RichContext',
+        formatter: 'RichHelpFormatter') ->'Table':
+        """Get the table for a command."""
+        return self._get_base_table()
 
-    def _get_base_panel(self, table: "Table", **defaults: Any) -> "Panel":
+    def _get_base_panel(self, table: 'Table', **defaults: Any) ->'Panel':
+        """Create a base panel with default styles."""
+        from rich.panel import Panel
 
-        if self.panel_class is None:
-            from rich_click.rich_help_rendering import RichClickRichPanel
+        panel = self.panel_class() if self.panel_class else Panel(table)
 
-            self.panel_class = RichClickRichPanel
-        kw = defaults
-        kw.update(self.panel_styles)
-        if "box" in kw:
-            if kw["box"] is None:
-                kw.pop("box")
-                kw["box"] = self.get_box("SIMPLE")
-            else:
-                kw["box"] = self.get_box(kw.pop("box", None))
+        # Apply default styles
+        border_style = defaults.get("border_style")
+        title_align = defaults.get("title_align", "left")
+        box = defaults.get("box")
+        padding = defaults.get("padding", (0, 1))
+        style = defaults.get("style")
+        title = defaults.get("title")
+        title_padding = defaults.get("title_padding")
 
-        return self.panel_class(table, **kw)
+        if border_style is not None:
+            panel.border_style = border_style
+        if title_align is not None:
+            panel.title_align = title_align
+        if box is not None:
+            panel.box = self.get_box(box)
+        if padding is not None:
+            panel.padding = padding
+        if style is not None:
+            panel.style = style
+        if title is not None:
+            panel.title = title
+        if title_padding is not None:
+            panel.title_padding = title_padding
 
-    def render(
-        self,
-        command: "RichCommand",
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-    ) -> "Panel":
-        raise NotImplementedError()
+        return panel
 
-    def __repr__(self) -> str:
-        return f"<{self.__class__.__name__} {self.name}>"
+    def render(self, command: 'RichCommand', ctx: 'RichContext', formatter:
+        'RichHelpFormatter') ->'Panel':
+        """Render the panel."""
+        table = self.get_table(command, ctx, formatter)
+        return self._get_base_panel(table)
+
+    def __repr__(self) ->str:
+        """Return a string representation of the panel."""
+        return f"{self.__class__.__name__}(name={self.name!r}, objects={self.objects!r})"
 
 
 class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
