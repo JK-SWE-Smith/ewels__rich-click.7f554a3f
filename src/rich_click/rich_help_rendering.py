@@ -842,21 +842,6 @@ def _get_command_aliases_help(
     include_name: bool = False,
 ) -> Optional[Text]:
     aliases = getattr(command, "aliases", None)
-    if aliases:
-        txt_list = []
-        comma = Text(formatter.config.delimiter_comma, style=formatter.config.style_command_help)
-        _last = len(aliases) - 1
-        for idx, alias in enumerate(aliases):
-            txt_list.append(Text(alias, style=formatter.config.style_command_aliases))
-            if idx != _last:
-                txt_list.append(comma)
-        if include_name:
-            cmd_name_txt = _get_command_name_help(command, ctx, formatter)
-            return Text("", overflow="ellipsis").join([cmd_name_txt, comma, *txt_list])
-        else:
-            return Text("").join(txt_list)
-    elif include_name:
-        return _get_command_name_help(command, ctx, formatter)
     return None
 
 
