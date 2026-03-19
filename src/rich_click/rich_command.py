@@ -407,52 +407,6 @@ class RichGroup(RichCommand, Group):
     @overload
     def command(self, *args: Any, **kwargs: Any) -> Callable[[Callable[..., Any]], RichCommand]: ...
 
-    def command(self, *args: Any, **kwargs: Any) -> Union[Callable[[Callable[..., Any]], RichCommand], RichCommand]:
-        """
-        A shortcut decorator for declaring and attaching a command to
-        the group. This takes the same arguments as :func:`command` and
-        immediately registers the created command with this group by
-        calling :meth:`add_command`.
-
-        To customize the command class used, set the
-        :attr:`command_class` attribute.
-
-        .. versionchanged:: 8.1
-            This decorator can be applied without parentheses.
-
-        .. versionchanged:: 8.0
-            Added the :attr:`command_class` attribute.
-        """  # noqa: D401
-        from rich_click.decorators import command
-
-        func: Optional[Callable[..., Any]] = None
-
-        if args and callable(args[0]):
-            assert len(args) == 1 and not kwargs, "Use 'command(**kwargs)(callable)' to provide arguments."
-            (func,) = args
-            args = ()
-
-        cls: Optional[Type[Command]] = kwargs.get("cls")
-        if self.command_class and cls is None:
-            kwargs["cls"] = cls = self.command_class
-
-        def decorator(f: Callable[..., Any]) -> RichCommand:
-            if cls and not issubclass(cls, RichCommand):
-                panel = kwargs.pop("panel", None)
-                aliases = kwargs.pop("aliases", None)
-            else:
-                panel = kwargs.get("panel")
-                aliases = kwargs.get("aliases")
-            cmd: RichCommand = command(*args, **kwargs)(f)
-            self.add_command(cmd)
-            self._handle_extras_add_command(cmd, aliases=aliases, panel=panel)
-            return cmd
-
-        if func is not None:
-            return decorator(func)
-
-        return decorator
-
     @overload
     def group(self, __func: Callable[..., Any]) -> "RichGroup": ...
 
