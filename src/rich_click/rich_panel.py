@@ -591,17 +591,17 @@ def construct_panels(
                 }
         else:
             if defined_commands != defined_options or using_groups_feat:
+                post_default_panels = {
+                    ("options", formatter.config.arguments_panel_title): [],
+                    ("options", formatter.config.options_panel_title): [],
+                    ("commands", formatter.config.commands_panel_title): [],
+                }
+            else:
                 pre_default_panels = {
                     ("options", formatter.config.arguments_panel_title): [],
                     ("options", formatter.config.options_panel_title): [],
                 }
                 post_default_panels = {
-                    ("commands", formatter.config.commands_panel_title): [],
-                }
-            else:
-                post_default_panels = {
-                    ("options", formatter.config.arguments_panel_title): [],
-                    ("options", formatter.config.options_panel_title): [],
                     ("commands", formatter.config.commands_panel_title): [],
                 }
     else:
@@ -743,11 +743,11 @@ def construct_panels(
                 final_panels.append(panel)
 
     if formatter.config.default_panels_first:
+        add_panels_from([pre_default_panels, defined_panels, new_panels, post_default_panels])
+    else:
         add_panels_from([pre_default_panels], "options")
         add_panels_from([defined_panels, new_panels], "options")
         add_panels_from([pre_default_panels, post_default_panels], "commands")
         add_panels_from([defined_panels, new_panels], "commands")
-    else:
-        add_panels_from([pre_default_panels, defined_panels, new_panels, post_default_panels])
 
     return final_panels
