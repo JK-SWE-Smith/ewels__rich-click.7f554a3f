@@ -358,7 +358,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             "padding": formatter.config.style_commands_table_padding,
             "expand": formatter.config.style_commands_table_expand,
         }
-        table = self._get_base_table(**t_styles)
 
         # Define formatting in first column, as commands don't match highlighter regex
         # and set column ratio for first and second column, if a ratio has been set
@@ -386,17 +385,9 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             from rich_click.rich_command import RichCommand
             from rich_click.rich_help_rendering import get_command_rich_table_row
 
-            cols = (
-                cmd.get_rich_table_row(ctx, formatter, self)
-                if isinstance(cmd, RichCommand)
-                else get_command_rich_table_row(cmd, ctx, formatter, self)
-            )
-
             rows.append(cols)
 
         headers = [i.replace("_", " ").title() for i in formatter.config.commands_table_column_types]
-
-        filtered = [(h, c) for h, c in zip(headers, zip(*rows)) if any(cell for cell in c)]
         headers, rows = zip(*filtered) if filtered else ([], [])
         rows = list(map(list, zip(*rows))) if rows else []
 
