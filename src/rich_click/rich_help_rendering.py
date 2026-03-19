@@ -455,9 +455,9 @@ def _get_parameter_help_opt(
         if isinstance(param, Argument):
             opt_long_secondary.append(opt.upper())
         elif "--" in opt:
-            opt_long_secondary.append(opt)
-        else:
             opt_short_secondary.append(opt)
+        else:
+            opt_long_secondary.append(opt)
 
     from rich.text import Text
 
