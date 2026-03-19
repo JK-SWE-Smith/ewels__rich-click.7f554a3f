@@ -304,16 +304,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
 
     _object_attr: ClassVar[str] = "commands"
 
-    def __init__(
-        self,
-        name: str,
-        commands: Optional[List[str]] = None,
-        **kwargs: Any,
-    ) -> None:
-        """Initialize a RichCommandPanel."""
-        super().__init__(name, **kwargs)
-        self.commands = commands or []
-
     @classmethod
     def list_all_objects(cls, ctx: Context) -> List[Tuple[str, Command]]:
         if not isinstance(ctx.command, Group):
@@ -407,65 +397,6 @@ class RichCommandPanel(RichPanel[Command, CommandColumnType]):
             col.header = header
 
         return table
-
-    def render(
-        self,
-        command: "RichCommand",
-        ctx: "RichContext",
-        formatter: "RichHelpFormatter",
-    ) -> "Panel":
-        from rich.text import Text
-
-        from rich_click.rich_help_rendering import RichClickRichPanel
-
-        inner: Any = self.get_table(command, ctx, formatter)
-
-        p_styles: Dict[str, Any] = {
-            "border_style": formatter.config.style_commands_panel_border,
-            "title_align": formatter.config.align_commands_panel,
-            "box": formatter.config.style_commands_panel_box,
-            "padding": formatter.config.style_commands_panel_padding,
-            "style": formatter.config.style_commands_panel_style,
-        }
-        if self.panel_class is None or issubclass(self.panel_class, RichClickRichPanel):
-            p_styles["title_padding"] = formatter.config.panel_title_padding
-
-        if self.title_style is None:
-            title_style = formatter.config.style_commands_panel_title_style
-        else:
-            title_style = self.title_style
-
-        title = formatter.config.panel_title_string.format(self.name)
-
-        if self.help:
-            if self.help_style is None:
-                help_style = formatter.config.style_commands_panel_help_style
-            else:
-                help_style = self.help_style
-            if self.inline_help_in_title is None:
-                inline_help_in_title = formatter.config.panel_inline_help_in_title
-            else:
-                inline_help_in_title = self.inline_help_in_title
-
-            if inline_help_in_title:
-
-                p_styles["title"] = Text("", overflow="ellipsis").join(
-                    [
-                        Text(title, style=title_style),
-                        Text(formatter.config.panel_inline_help_delimiter),
-                        Text(self.help, style=help_style),
-                    ]
-                )
-            else:
-                p_styles["title"] = Text(title, style=title_style)
-                from rich.containers import Renderables
-
-                inner = Renderables([formatter.rich_text(self.help, style=help_style), inner])
-        else:
-            p_styles["title"] = Text(title, style=title_style)
-
-        panel = self._get_base_panel(inner, **p_styles)
-        return panel
 
 
 # Using config to define panels is silently deprecated.
