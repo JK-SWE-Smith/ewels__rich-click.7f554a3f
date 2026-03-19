@@ -121,53 +121,21 @@ def command(
 def command(name: Optional[str] = ..., cls: None = None, **attrs: Any) -> Callable[[_AnyCallable], RichCommand]: ...
 
 
-def command(
-    name: Union[Optional[str], _AnyCallable] = None,
-    cls: Optional[Type[CmdType]] = None,
-    **attrs: Any,
-) -> Union[Command, Callable[[_AnyCallable], Union[RichCommand, CmdType]]]:
+def command(name: Union[Optional[str], _AnyCallable]=None, cls: Optional[
+    Type[CmdType]]=None, **attrs: Any) ->Union[Command, Callable[[
+    _AnyCallable], Union[RichCommand, CmdType]]]:
     """
     Command decorator function.
 
     Defines the command() function so that it uses the RichCommand class by default.
     """
-    func = None
-    if callable(name):
-        func = name
-        name = None
-        if "__rich_click_cli_patch" not in attrs:
-            assert cls is None, "Use 'command(cls=cls)(callable)' to specify a class."
-        attrs.pop("__rich_click_cli_patch", None)
-        assert not attrs, "Use 'command(**kwargs)(callable)' to provide arguments."
-    else:
-        attrs.pop("__rich_click_cli_patch", None)
-
     if cls is None:
         cls = cast(Type[CmdType], RichCommand)
 
-    def decorator(f: _AnyCallable) -> CmdType:
-        cs = getattr(f, "__rich_context_settings__", None)
-        if cs is not None:
-            attr_cs = attrs.pop("context_settings", None)
-            attr_cs = attr_cs if attr_cs is not None else {}
-            attr_cs.update(cs)
-            attrs["context_settings"] = attr_cs
-            del f.__rich_context_settings__  # type: ignore[attr-defined]
+    if callable(name):
+        return click_command(cls=cls, **attrs)(name)
 
-        panels = getattr(f, "__rich_panels__", None)
-        if panels is not None:
-            attr_panels = attrs.pop("panels", None)
-            attr_panels = attr_panels if attr_panels is not None else []
-            attr_panels.extend(reversed(panels))
-            attrs["panels"] = attr_panels
-            del f.__rich_panels__  # type: ignore[attr-defined]
-
-        return click_command(name, cls, **attrs)(f)
-
-    if func is not None:
-        return decorator(func)
-
-    return decorator
+    return click_command(name, cls=cls, **attrs)
 
 
 def _context_settings_memo(f: Callable[..., Any], extra: Dict[str, Any]) -> None:
