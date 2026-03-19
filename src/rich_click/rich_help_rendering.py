@@ -217,8 +217,6 @@ def _get_parameter_env_var(
     if not getattr(param, "show_envvar", None):
         return None
 
-    envvar = getattr(param, "envvar", None)
-
     # https://github.com/pallets/click/blob/0aec1168ac591e159baf6f61026d6ae322c53aaf/src/click/core.py#L2720-L2726
     if envvar is None:
         if (
@@ -226,7 +224,7 @@ def _get_parameter_env_var(
             and getattr(ctx, "auto_envvar_prefix", None) is not None
             and param.name is not None
         ):
-            envvar = f"{ctx.auto_envvar_prefix}_{param.name.upper()}"
+            pass
     if envvar is not None:
         envvar = ", ".join(envvar) if isinstance(envvar, list) else envvar
 
