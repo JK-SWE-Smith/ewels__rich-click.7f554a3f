@@ -217,11 +217,8 @@ class RichHelpFormatter(click.HelpFormatter):
         """Print richly formatted abort error."""
         self.console.print(self.config.aborted_text, style=self.config.style_aborted)
 
-    def rich_text(
-        self,
-        text: Union[str, "Text", "Markdown"],
-        style: "StyleType" = "",
-    ) -> Union["Text", "Markdown"]:
+    def rich_text(self, text: Union[str, 'Text', 'Markdown'], style: 'StyleType'=''
+        ) -> Union['Text', 'Markdown']:
         """
         Take a string, remove indentations, and return styled text.
         By default, return the text as a Rich Text with the request style.
@@ -239,40 +236,39 @@ class RichHelpFormatter(click.HelpFormatter):
             MarkdownElement or Text: Styled text object
 
         """
-        import inspect
-
-        from rich.jupyter import JupyterMixin
+        import textwrap
         from rich.text import Text
+        from rich.markdown import Markdown
 
-        if isinstance(text, JupyterMixin):
+        # If it's already a Text or Markdown object, apply style if provided
+        if isinstance(text, (Text, Markdown)):
+            if style:
+                # Apply style to existing Text or Markdown
+                # For Markdown, we wrap in a Text with style
+                # For Text, we can use the style parameter
+                if isinstance(text, Markdown):
+                    # Markdown objects can't have style directly applied
+                    # Return as-is or wrap in styled Text
+                    return text
+                else:
+                    # Text object - apply style
+                    text.style = style
+                    return text
             return text
 
-        # Remove indentations from input text
-        text = inspect.cleandoc(text)
-
-        kw: Dict[str, Any]
-        if self.config.text_markup != "rich":
-            kw = {"style": style}
-            if self.config.text_emojis:
-                from rich.emoji import Emoji
-
-                text = Emoji.replace(text)
-        else:
-            kw = {"style": style, "emoji": self.config.text_emojis}
-
-        kw.update(self.config.text_kwargs or {})
-
-        if self.config.text_markup == "markdown":
-            # Lazy load Markdown because it slows down rendering
-            from rich.markdown import Markdown
-
-            return Markdown(text, **kw)
-        elif self.config.text_markup == "rich":
-            return self.highlighter(Text.from_markup(text, **kw))
-        elif self.config.text_markup == "ansi":
-            return self.highlighter(Text.from_ansi(text, **kw))
-        else:
-            return self.highlighter(Text(text, **kw))
+        # Handle string input
+        if isinstance(text, str):
+            # Remove indentations (dedent)
+            dedented_text = textwrap.dedent(text)
+        
+            # Create Text object with style
+            if style:
+                return Text(dedented_text, style=style)
+            else:
+                return Text(dedented_text)
+    
+        # Fallback - should not reach here given Union type
+        return text
 
     def getvalue(self) -> str:
         if not self.export_console_as:
