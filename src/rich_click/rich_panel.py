@@ -259,8 +259,6 @@ class RichOptionPanel(RichPanel[Parameter, OptionColumnType]):
             "padding": formatter.config.style_options_panel_padding,
             "style": formatter.config.style_options_panel_style,
         }
-        if self.panel_class is None or issubclass(self.panel_class, RichClickRichPanel):
-            p_styles["title_padding"] = formatter.config.panel_title_padding
 
         if self.title_style is None:
             title_style = formatter.config.style_options_panel_title_style
