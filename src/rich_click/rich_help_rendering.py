@@ -557,10 +557,6 @@ def _get_parameter_default(
 
     resilient = ctx.resilient_parsing
     ctx.resilient_parsing = True
-    try:
-        default_value = param.get_default(ctx, call=False)
-    finally:
-        ctx.resilient_parsing = resilient
 
     notset: Tuple[Any, ...]
     try:
