@@ -406,34 +406,9 @@ https://ewels.github.io/rich-click/latest/documentation/rich_click_cli/[/]
     >>> [command]rich-click[/] [argument]my_package[/] [argument]cmd[/] [option]--foo[/] 3
     """  # noqa: D401
     try:
-        if rich_config:
-            if theme:
-                rich_config.setdefault("theme", theme)
-                import rich_click.rich_click as rc
-
-                rc._THEME_FROM_CLI = theme
-            cfg = RichHelpConfiguration.load_from_globals(**rich_config)
-        elif theme:
-            import rich_click.rich_click as rc
-
-            rc._THEME_FROM_CLI = theme
-            cfg = RichHelpConfiguration.load_from_globals(theme=theme)
-        else:
-            cfg = RichHelpConfiguration.load_from_globals()
+        pass
     except RichClickThemeNotFound as e:
         raise click.ClickException(e.args[0] if e.args else "Theme not found")
-
-    if (show_help or not script_and_args) and not ctx.resilient_parsing:
-        cfg.use_markdown = False
-        cfg.use_rich_markup = True
-        cfg.text_markup = "rich"
-        if cfg.show_arguments is None:
-            cfg.show_arguments = False
-        ctx.help_config = cfg
-        print(ctx.get_help())
-        if not show_help and not script_and_args:
-            ctx.exit(2)
-        ctx.exit(0)
 
     @contextmanager
     def patch_ctx() -> Generator[None, None, None]:
