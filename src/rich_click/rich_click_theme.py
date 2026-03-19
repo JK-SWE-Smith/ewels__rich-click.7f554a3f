@@ -77,7 +77,6 @@ def _spaced_delimiters_callback(d: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _not_dim_title_callback(d: Dict[str, Any]) -> Dict[str, Any]:
-    updates = {}
     for k in ["style_options_panel_title_style", "style_commands_panel_title_style"]:
         v: Optional[str] = d.get(k)
         if k in d and v is not None and "dim" not in v.split(" "):
